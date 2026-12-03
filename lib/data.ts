@@ -45,7 +45,7 @@ export const contactForm: ContactFormConfig = {
   ],
   submit: "Send message",
   submitting: "Sending…",
-  success: "Message sent — I'll get back to you soon ⚡",
+  success: "Message sent. I’ll get back to you soon.",
   consentPrefix: "I agree to the",
   consentLink: "privacy policy",
   errors: {
@@ -65,21 +65,9 @@ export const contactForm: ContactFormConfig = {
 export const email = "work.krishnendu.dev@gmail.com";
 
 export const heroCopy = {
-  scrollLabel: "Scroll",
-  headline: {
-    first: "Building on screen,",
-    second: "cutting on",
-    accent: "timeline.",
-  },
-  subcopy:
-    "CSE student and full-stack developer who also cuts cinematic video and motion. Exploring applied ML.",
+  headline: { first: "Building beyond", second: "the interface." },
+  subcopy: "Exploring software engineering, intelligent systems, cybersecurity, and the infrastructure that connects them.",
 };
-
-export const heroLinks: { label: string; href: string }[] = [
-  { label: "WEB", href: "#work" },
-  { label: "MOTION", href: "#reel" },
-  { label: "ML", href: "#experience" },
-];
 
 export interface GithubSectionConfig {
   eyebrow: string;
@@ -233,13 +221,13 @@ export const privacy: PrivacyConfig = {
       heading: "Cookies and analytics",
       paragraphs: [
         "This site sets no cookies. There is no analytics or tracking package, tag manager or tracking script in the code, so nothing about your visit is measured, profiled or shared.",
-        "Two things are stored in your browser's localStorage, and neither is ever sent to me: your light or dark theme choice, under the key 'theme', and the time of your last successful contact form submission, under the key 'contact:cooldown', which is used to stop the form being sent again straight away.",
+        "Your browser stores your theme preference under the key 'theme' and the time of your last successful contact form submission under 'contact:cooldown'. The cooldown prevents immediate repeat submissions. These locally stored values are never sent to me.",
       ],
     },
     {
       heading: "Fonts and the reel",
       paragraphs: [
-        "The typefaces are downloaded when this site is built and served from this domain, so your browser never contacts a font provider.",
+        "The typefaces are served from this domain, so your browser never contacts a font provider.",
         "The reel thumbnails are fetched by the server and re-served from this domain, so no request for them reaches YouTube. Only when you press play on a reel does the video load from youtube-nocookie.com, and YouTube then receives that request in the ordinary way. It happens after you click, not before.",
       ],
     },
@@ -284,6 +272,7 @@ export interface Project {
   description: string;
   tags: string[];
   featured: boolean;
+  status?: string;
   image?: string;
   liveUrl?: string;
   repoUrl?: string;
@@ -293,8 +282,32 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: "kamui-cloud",
+    title: "Kamui Cloud",
+    year: "2026",
+    role: "Open-source infrastructure project",
+    status: "Early development",
+    description: "A private cloud that pools the computers a small team already owns for shared storage, compute, model training and serving.",
+    tags: ["Rust", "Go", "Python"],
+    featured: true,
+    repoUrl: "https://github.com/nimbuslabs-dev/kamui-cloud",
+  },
+  {
+    slug: "orbit",
+    title: "Orbit",
+    year: "2026",
+    role: "Personal workspace",
+    status: "Under construction",
+    description: "A space-inspired workspace for priorities, projects, ideas, reference material, and tailored LaTeX résumés.",
+    tags: ["Next.js", "TypeScript", "Three.js"],
+    featured: true,
+    liveUrl: "https://getorbitdesk.vercel.app",
+    repoUrl: "https://github.com/QuantumSenpai/orbit",
+  },
+  {
     slug: "alzheimers-mri-classifier",
     title: "Alzheimer's MRI Classifier",
+    status: "Research internship project",
     year: "2026",
     role: "Research Intern — ML & Medical Imaging",
     description:
@@ -308,6 +321,8 @@ export const projects: Project[] = [
   {
     slug: "fraudlens",
     title: "FraudLens",
+    status: "Hosted demo",
+    image: "/work/fraudlens.webp",
     year: "2026",
     role: "Solo project · ML + backend",
     description:
@@ -321,6 +336,7 @@ export const projects: Project[] = [
   {
     slug: "desulpherisers-site",
     title: "DESILFHURIZERS",
+    status: "Hackathon project",
     year: "2026",
     role: "Frontend developer · SIH 2026",
     description:
@@ -334,6 +350,7 @@ export const projects: Project[] = [
   {
     slug: "ghostwash",
     title: "Ghostwash",
+    status: "Source available",
     year: "2026",
     role: "Solo project · Developer",
     description:
@@ -346,6 +363,7 @@ export const projects: Project[] = [
   {
     slug: "usage-meter-for-claude",
     title: "Usage Meter for Claude",
+    status: "Source available",
     year: "2026",
     role: "Developer (fork of claude-counter)",
     description:
@@ -358,6 +376,7 @@ export const projects: Project[] = [
   {
     slug: "ern-expiry-rescue-network",
     title: "ERN — Expiry Rescue Network",
+    status: "Source available",
     year: "2026",
     role: "Developer",
     description:

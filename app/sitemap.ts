@@ -1,9 +1,12 @@
+import { projects } from "@/lib/data";
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = process.env.SITE_URL ?? "https://getkisu.vercel.app";
+  const siteUrl = process.env.SITE_URL ?? "https://getkisu.tech";
 
   return [
+    { url: `${siteUrl}/resume` },
+    ...projects.filter((project) => project.featured).map(({ slug }) => ({ url: `${siteUrl}/work/${slug}` })),
     {
       url: siteUrl,
       lastModified: new Date(),

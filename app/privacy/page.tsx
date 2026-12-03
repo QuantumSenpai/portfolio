@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <>
-      <main className="relative w-full py-24 sm:py-32">
+      <main id="main" className="relative w-full py-24 sm:py-32">
         <div className="mx-auto w-full max-w-[1680px] px-5 md:px-10 lg:px-16">
           <Link
             href="/"

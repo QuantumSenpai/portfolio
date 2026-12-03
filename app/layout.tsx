@@ -1,77 +1,14 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
-import { Herr_Von_Muellerhoff, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/space-grotesk/wght.css";
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { SmoothScroll } from "@/components/providers/smooth-scroll-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import "./globals.css";
 
-const cabinetGrotesk = localFont({
-  src: [
-    {
-      path: "../fonts/CabinetGrotesk-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../fonts/CabinetGrotesk-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../fonts/CabinetGrotesk-Bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../fonts/CabinetGrotesk-Extrabold.woff2",
-      weight: "800",
-      style: "normal",
-    },
-  ],
-  variable: "--font-display",
-  display: "swap",
-});
+const siteUrl = process.env.SITE_URL ?? "https://getkisu.tech";
 
-const generalSans = localFont({
-  src: [
-    {
-      path: "../fonts/GeneralSans-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../fonts/GeneralSans-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../fonts/GeneralSans-Semibold.woff2",
-      weight: "600",
-      style: "normal",
-    },
-  ],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const signatureFont = Herr_Von_Muellerhoff({
-  subsets: ["latin"],
-  weight: "400",
-  fallback: ["Mea Culpa"],
-  variable: "--font-signature",
-  display: "swap",
-});
-
-const siteUrl = process.env.SITE_URL ?? "https://getkisu.vercel.app";
-
-const title = "Krishnendu Adak — Developer & Editor";
+const title = "Krishnendu Adak — Engineering Portfolio";
 const description =
   "Krishnendu Adak (Kisu) — CSE student, web developer, video editor and NLP/ML enthusiast from Ghatal, West Bengal.";
 
@@ -102,27 +39,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f6ff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0e18" },
-  ],
-};
+export const viewport = { themeColor: "#07090D" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${cabinetGrotesk.variable} ${generalSans.variable} ${jetbrainsMono.variable} ${signatureFont.variable}`}
-    >
-      <body>
-        <ThemeProvider>
-          <MotionProvider>
-            <SmoothScroll>{children}</SmoothScroll>
-          </MotionProvider>
-        </ThemeProvider>
-      </body>
-    </html>
-  );
+  return <html lang="en" suppressHydrationWarning><body><ThemeProvider><MotionProvider>{children}</MotionProvider></ThemeProvider></body></html>;
 }

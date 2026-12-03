@@ -7,25 +7,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import {
-  AnimatePresence,
-  m,
-  useReducedMotion,
-  type Variants,
-} from "framer-motion";
-import {
-  availability,
-  contactForm,
-  contactSection,
-  email,
-} from "@/lib/data";
-import { EASE, DURATION, STAGGER } from "@/lib/motion";
-import { Footer } from "@/components/footer";
-
-const HOVER_TRANSITION = {
-  transitionDuration: `${DURATION.base}s`,
-  transitionTimingFunction: `cubic-bezier(${EASE.join(", ")})`,
-};
+import { ArrowUpRight } from "lucide-react";
+import { contactForm, email, socials } from "@/lib/data";
 
 const MIN_ELAPSED_MS = 3000;
 const COOLDOWN_MS = 60 * 1000;
@@ -36,13 +19,7 @@ type Status = "idle" | "sending" | "success" | "error";
 const FIELD_CLASS =
   "w-full border-b border-ink/20 bg-transparent pb-2 text-[1.0625rem] text-ink transition-colors placeholder:text-ink-dim/60 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
-export function Contact({
-  hasSignature = false,
-}: {
-  hasSignature?: boolean;
-}) {
-  const shouldReduceMotion = useReducedMotion();
-
+export function Contact() {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [consent, setConsent] = useState(false);
@@ -204,96 +181,24 @@ export function Contact({
     }
   }
 
-  const containerVariants: Variants = {
-    hidden: {},
-    visible: {
-      transition: { staggerChildren: STAGGER },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 16 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: DURATION.base, ease: EASE },
-    },
-  };
-
   const disabled = status === "sending" || !ready || cooldownUntil > 0;
 
   return (
-    <section className="relative w-full py-24 sm:py-32 scroll-mt-[72px]">
-      <div className="mx-auto w-full max-w-[1680px] px-5 md:px-10 lg:px-16">
-        <m.div
-          variants={containerVariants}
-          initial={shouldReduceMotion ? false : "hidden"}
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-        >
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
-            <m.div
-              variants={itemVariants}
-              className="pb-16 sm:pb-24 lg:col-span-5"
-            >
-              <span className="font-mono text-[13px] uppercase tracking-widest text-accent">
-                {contactSection.eyebrow}
-              </span>
-              <h2
-                style={{ fontWeight: 800, letterSpacing: "-0.04em" }}
-                className="mt-4 font-display text-ink text-[clamp(2.5rem,7vw,7rem)] leading-[0.95] [text-wrap:balance]"
-              >
-                {contactSection.heading}
-              </h2>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-dim sm:text-lg">
-                {contactSection.subline}
-              </p>
-
-              <a
-                href={`mailto:${email}`}
-                style={HOVER_TRANSITION}
-                className="group relative mt-8 inline-flex max-w-full items-center gap-2 text-[clamp(1.25rem,2.4vw,2rem)] leading-tight text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4 max-[379px]:[overflow-wrap:anywhere]"
-              >
-                <span ref={emailRef}>{email}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-block text-lg leading-none text-ink-dim transition-transform rotate-45 [@media(hover:hover)]:group-hover:rotate-0 group-focus-visible:rotate-0 [@media(hover:hover)]:group-hover:text-accent group-focus-visible:text-accent"
-                >
-                  ↗
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-0 right-0 h-px origin-left scale-x-0 bg-accent transition-transform [@media(hover:hover)]:group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                />
-              </a>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3 max-[479px]:flex-col max-[479px]:items-stretch">
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  aria-live="polite"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/15 px-5 text-[0.9375rem] leading-none text-ink-dim transition-colors [@media(hover:hover)]:hover:border-accent [@media(hover:hover)]:hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                >
-                  {copied ? "Copied" : "Copy email"}
-                </button>
-
-                <div className="inline-flex h-11 items-center justify-center gap-2.5 rounded-full border border-ink/15 px-5 text-[0.9375rem] leading-none text-ink-dim">
-                  <span
-                    aria-hidden="true"
-                    className="relative flex h-2 w-2 items-center justify-center"
-                  >
-                    <span className="pulse-dot absolute inline-flex h-full w-full rounded-full bg-accent/60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                  </span>
-                  <span>{availability.text}</span>
-                </div>
-              </div>
-            </m.div>
-
-            <m.div
-              variants={itemVariants}
-              className="pb-16 sm:pb-24 lg:col-start-7 lg:col-span-6"
-            >
+    <section id="contact" className="section contact-panel" tabIndex={-1} aria-labelledby="contact-title">
+      <div className="shell contact-layout">
+        <div>
+          <p className="eyebrow">06 / Contact</p>
+          <h2 id="contact-title">Let’s build<br />something meaningful.</h2>
+          <div className="actions contact-actions">
+            <a className="button primary" href={`mailto:${email}`}>Email me <ArrowUpRight /></a>
+            <button className="button secondary" onClick={handleCopy} type="button" aria-live="polite">{copied ? "Copied" : "Copy email"}</button>
+          </div>
+          <p className="contact-address"><span ref={emailRef}>{email}</span></p>
+          <div className="actions">
+            {socials.filter(({ label }) => label !== "Instagram").map(({ label, url }) => <a className="text-link" key={url} href={url}>{label} <ArrowUpRight /></a>)}
+          </div>
+        </div>
+        <div>
               <form
                 noValidate
                 onSubmit={handleSubmit}
@@ -385,7 +290,7 @@ export function Contact({
                   <button
                     type="submit"
                     disabled={disabled}
-                    className="btn-primary inline-flex h-[52px] items-center justify-center rounded-full px-7 text-base font-medium transition-opacity disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                    className="button primary disabled:opacity-60"
                   >
                     {status === "sending"
                       ? contactForm.submitting
@@ -393,39 +298,13 @@ export function Contact({
                   </button>
 
                   <div aria-live="polite" className="text-base">
-                    <AnimatePresence mode="wait">
-                      {status === "success" && (
-                        <m.p
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: DURATION.fast, ease: EASE }}
-                          className="text-accent"
-                        >
-                          {contactForm.success}
-                        </m.p>
-                      )}
-                      {status === "error" && (
-                        <m.p
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: DURATION.fast, ease: EASE }}
-                          className="text-red-500"
-                        >
-                          {errorMessage}
-                        </m.p>
-                      )}
-                    </AnimatePresence>
+                    {status === "success" && <p className="text-accent">{contactForm.success}</p>}
+                    {status === "error" && <p className="text-red-400">{errorMessage}</p>}
                   </div>
                 </div>
               </form>
-            </m.div>
-          </div>
-        </m.div>
+        </div>
       </div>
-
-      <Footer hasSignature={hasSignature} />
     </section>
   );
 }

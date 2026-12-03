@@ -1,49 +1,37 @@
-import { statSync } from "node:fs";
+import { Suspense } from "react";
 import { getGithubActivity } from "@/lib/github";
-import { join } from "node:path";
+import { githubSection } from "@/lib/data";
 import { Nav } from "@/components/nav";
 import { Hero } from "@/components/hero";
-import { Ticker } from "@/components/ticker";
 import { Work } from "@/components/work";
-import { Experience } from "@/components/experience";
-import { About } from "@/components/about";
-import { BelowFold } from "@/components/below-fold";
+import { EditorialSections } from "@/components/editorial";
+import { GitHubActivity } from "@/components/github-activity";
+import { Reel } from "@/components/reel";
+import { Contact } from "@/components/contact";
+import { Footer } from "@/components/footer";
 
-function portraitIsLoadable() {
-  try {
-    return statSync(join(process.cwd(), "public", "profile.jpg")).size > 0;
-  } catch {
-    return false;
-  }
+async function Activity() {
+  const activity = await getGithubActivity();
+  return activity ? <GitHubActivity activity={activity} /> : (
+    <p>Contribution data is currently unavailable. <a className="text-link" href={githubSection.profileUrl}>View on GitHub</a></p>
+  );
 }
 
-function signatureExists() {
-  try {
-    return statSync(join(process.cwd(), "public", "signature.svg")).size > 0;
-  } catch {
-    return false;
-  }
-}
-
-export default async function Home() {
-  const githubActivity = await getGithubActivity();
-
+export default function Home() {
   return (
     <>
-      {/* The GitHub section always renders (heatmap or honest fallback), so the
-          nav link is unconditional — it no longer depends on GITHUB_TOKEN. */}
-      <Nav showGithub />
-      <main id="main">
+      <Nav home />
+      <main id="main" tabIndex={-1}>
         <Hero />
-        <Ticker />
         <Work />
-        <Experience />
-        <About hasPortrait={portraitIsLoadable()} />
-        <BelowFold
-          githubActivity={githubActivity}
-          hasSignature={signatureExists()}
-        />
+        <EditorialSections />
+        <div className="shell extras">
+          <details name="portfolio-extras"><summary>GitHub activity</summary><div id="github"><Suspense fallback={<p>Loading contribution data…</p>}><Activity /></Suspense></div></details>
+          <details name="portfolio-extras"><summary>Editing and motion reel</summary><div id="reel"><Reel /></div></details>
+        </div>
+        <Contact />
       </main>
+      <Footer />
     </>
   );
 }

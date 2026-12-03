@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { aboutSection, heroCopy } from "@/lib/data";
 
-export const alt = `${aboutSection.portrait.name} — ${heroCopy.headline.first} ${heroCopy.headline.second} ${heroCopy.headline.accent}`;
+export const alt = `${aboutSection.portrait.name} — ${heroCopy.headline.first} ${heroCopy.headline.second}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,12 +16,12 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           padding: "80px",
-          background: "#0a0e18",
-          color: "#f3f6ff",
+          background: "#07090D",
+          color: "#F0F3F7",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 26, color: "#8dc2ff" }}>
+        <div style={{ display: "flex", fontSize: 26, color: "#91BCDF" }}>
           {heroCopy.headline.first}
         </div>
 
@@ -35,9 +35,9 @@ export default function OpenGraphImage() {
               lineHeight: 1,
             }}
           >
-            {heroCopy.headline.second} {heroCopy.headline.accent}
+            {heroCopy.headline.second}
           </div>
-          <div style={{ display: "flex", fontSize: 30, color: "#9aa5c4" }}>
+          <div style={{ display: "flex", fontSize: 30, color: "#A3ADBC" }}>
             {heroCopy.subcopy}
           </div>
         </div>

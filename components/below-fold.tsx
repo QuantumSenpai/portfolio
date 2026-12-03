@@ -63,10 +63,8 @@ function GithubActivityFallback() {
 
 export function BelowFold({
   githubActivity,
-  hasSignature,
 }: {
   githubActivity: GithubActivity | null;
-  hasSignature: boolean;
 }) {
   return (
     <>
@@ -83,7 +81,7 @@ export function BelowFold({
         <ReelSection />
       </div>
       <div id="contact" className="scroll-mt-[72px]">
-        <ContactSection hasSignature={hasSignature} />
+        <ContactSection />
       </div>
     </>
   );

@@ -1,8 +1,6 @@
 # How to edit this site
 
-Every list in `lib/data.ts` renders in **array order**. There is no `order` field
-and nothing is sorted anywhere in the code — to reorder a list, cut and paste
-the whole object. Adding or removing an item never needs a component edit.
+Most content lives in `lib/data.ts`. The three exhibition positions are set in `components/work.tsx`. See the project ordering notes below.
 
 Copy a template below, fill it in, and paste it into the matching array.
 Fields marked OPTIONAL can be left out completely.
@@ -35,21 +33,20 @@ Fields marked OPTIONAL can be left out completely.
   image: "/work/my-project.webp",  // OPTIONAL — "/work/x.webp" or a full https URL
   liveUrl: "https://example.com",  // OPTIONAL
   repoUrl: "https://github.com/…", // OPTIONAL
-  caseStudyHref: "#experience",    // OPTIONAL — internal anchor
+  status: "Early development",    // OPTIONAL — verified project status
 }
 ```
 
-`description` is one line. `tags` is max 3. `image` is either `"/work/x.webp"`
-or a full https URL (e.g. Cloudinary). `caseStudyHref` is an internal anchor
-like `"#experience"`.
+Use a concise description and up to three stack tags. The image may be a local
+path or a remote URL from a host allowed in `next.config.ts`.
 
-### Featured ordering → `projects[]`
+### Exhibition and case studies
 
-The Work list shows only projects with `featured: true`, in the same order
-they appear in the `projects[]` array — there is no separate `order` field.
-To add a project to the Work list, set `featured: true`. To reorder the Work
-list, cut and paste the whole project object. `featured: false` projects stay
-in the file but are not rendered.
+`exhibitionOrder` in `components/work.tsx` lists the project slugs that get large
+media layouts. Other featured projects appear in the archive. Each featured
+project gets a route at `/work/<slug>`. Add sourced engineering details to
+`lib/case-studies.ts`; projects without those details render a short project
+record. The principal case studies and journal use verified status labels.
 
 ### repo → `reposSection.repos[]`
 
@@ -63,10 +60,7 @@ in the file but are not rendered.
 }
 ```
 
-`reposSection.repos` renders in array order — nothing is fetched from GitHub
-and nothing is random. The first `reposSection.maxVisible` entries are shown;
-when there are more, a "Show more (N)" button reveals the rest. Remove every
-entry to hide the whole block, heading included.
+Repository links appear under “More projects and repositories” in array order.
 
 ### experience → `experiences[]`
 
@@ -146,31 +140,17 @@ puts the entry in the horizontal 9:16 rail, `kind: "video"` in the 16:9 grid.
 }
 ```
 
-## `lib/data.ts` layout
+## Page content
 
-```
-contactSection / contactForm   Contact copy, form labels and error strings
-email, socials, availability   Contact links and the availability line
-heroCopy, heroLinks           Hero copy and the bottom-row link pills
-githubSection                  GitHub section copy and stat labels
-navLinks                       Primary navigation links
-footer                         Copyright, signature and the link columns
-privacy                        Privacy policy sections
-workSection, projects          Work copy and the project list
-reposSection                   The "All repositories" block under the project list
-experienceSection, experiences Experience copy and the role list
-aboutSection                   About copy, portrait and bio
-skillGroups                    Skill groups and their items
-services                       The three service blocks
-reelSection, videos            Reel copy and the video list
-stats                          Legacy counters, not rendered anywhere
-```
-
-`aboutSection.legacy` holds the original About / Skills copy. It has no slot in
-the merged layout and is kept so nothing is lost.
-
-The three `reposSection.repos` entries are placeholders — replace them with
-your favourite repositories (see the repo template above).
+- `lib/data.ts` holds hero copy, projects, contact form configuration, social
+  links, experience, education, video entries, and privacy copy.
+- `components/editorial.tsx` holds the About copy, expertise descriptions, and
+  current journal focus.
+- `components/nav.tsx` and `components/footer.tsx` define navigation.
+- `components/hero-scene.tsx` renders the static poster. Its optional children
+  mount in a decorative overlay sized to the scene.
+- `app/resume/page.tsx` renders a print-friendly résumé from the existing
+  education and experience data.
 
 ## Rate limits
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import type { Project } from "@/lib/data";
+import { PreviewActivity } from "./project-preview";
 import { ProjectLinks } from "./project-media";
 
 const number = (value: number) => String(value).padStart(2, "0");
@@ -149,7 +150,7 @@ export function ProjectGallery({ projects, media }: { projects: Project[]; media
               style={leaving && outgoing ? { "--exit-x": `${outgoing.x}px`, "--exit-angle": `${outgoing.angle}deg` } as CSSProperties : undefined}
               ref={depth === "front" ? activePanel : undefined} inert={depth !== "front"} draggable={false}
               className={`gallery-card gallery-${item.slug}`} aria-label={`${item.title} case study`}>
-              {(depth !== "hidden" || leaving) && media[index]}
+              {(depth !== "hidden" || leaving) && <PreviewActivity.Provider value={depth === "front"}>{media[index]}</PreviewActivity.Provider>}
               <div className="gallery-caption">
                 <div><strong>{item.title}</strong><span>{item.discipline}</span></div>
                 <span className="gallery-card-id">{number(index + 1)} <ArrowUpRight /></span>

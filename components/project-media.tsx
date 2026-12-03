@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Box, Cpu, Database, Network, Server } from "lucide-react";
+import { ProjectPreview } from "./project-preview";
 import type { Project } from "@/lib/data";
 
 export function ProjectMedia({ project }: { project: Project }) {
@@ -8,7 +9,8 @@ export function ProjectMedia({ project }: { project: Project }) {
     return (
       <figure className="work-media screenshot">
         <Image src={project.image} alt={project.imageAlt ?? `${project.title} product interface`} fill sizes="(max-width: 767px) 92vw, 60vw" />
-        <figcaption>{project.slug === "ocquota" ? "Terminal preview · fixture data" : project.slug === "orbit" ? "Workspace screenshot · demo data" : "Product screenshot"}</figcaption>
+        {project.preview && <ProjectPreview preview={project.preview} />}
+        <figcaption>{project.preview ? project.preview.label : project.slug === "ocquota" ? "Terminal preview · fixture data" : project.slug === "orbit" ? "Workspace screenshot · demo data" : "Product screenshot"}</figcaption>
       </figure>
     );
   }

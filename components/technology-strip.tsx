@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { useCinematicPaused } from "./cinematic-story";
 import { marqueeTools } from "@/lib/technology";
 
 export function TechnologyStrip() {
+  const cinematicPaused = useCinematicPaused();
   const strip = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -27,7 +29,7 @@ export function TechnologyStrip() {
   }, []);
 
   return (
-    <section ref={strip} className="technology-strip" aria-labelledby="technology-title" data-running={visible && !paused}>
+    <section ref={strip} className="technology-strip" aria-labelledby="technology-title" data-running={visible && !paused && !cinematicPaused}>
       <div className="shell technology-heading">
         <h2 id="technology-title" className="eyebrow">Tools of the trade</h2>
         <div className="technology-actions">

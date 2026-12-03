@@ -4,14 +4,19 @@ import type { ReactNode } from "react";
 type HeroSceneProps = {
   poster?: string;
   children?: ReactNode;
+  priority?: boolean;
 };
 
-/** Decorative layer. Phase 02 can mount an effect above the static poster. */
-export function HeroScene({ poster = "/portal.webp", children }: HeroSceneProps) {
+/** Shared cinematic layers. The original poster is independently rendered. */
+export function HeroScene({ poster = "/portal.webp", children, priority = true }: HeroSceneProps) {
   return (
     <div className="hero-scene" aria-hidden="true" inert>
-      <Image src={poster} alt="" fill priority sizes="100vw" />
-      {children && <div className="hero-effects">{children}</div>}
+      <Image src={poster} alt="" fill priority={priority} sizes="100vw" />
+      <div className="cinematic-layer">
+        <div className="cinematic-plate" />
+        {children}
+      </div>
+      <div className="cinematic-exposure" />
     </div>
   );
 }

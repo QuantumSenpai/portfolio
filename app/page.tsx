@@ -8,6 +8,8 @@ import { EditorialSections } from "@/components/editorial";
 import { GitHubActivity } from "@/components/github-activity";
 import { Reel } from "@/components/reel";
 import { Contact } from "@/components/contact";
+import { CinematicStory } from "@/components/cinematic-story";
+import { RecoveredWork } from "@/components/recovered-work";
 import { Footer } from "@/components/footer";
 
 async function Activity() {
@@ -22,14 +24,18 @@ export default function Home() {
     <>
       <Nav home />
       <main id="main" tabIndex={-1}>
-        <Hero />
-        <Work />
-        <EditorialSections />
-        <div className="shell extras">
-          <details name="portfolio-extras"><summary>GitHub activity</summary><div id="github"><Suspense fallback={<p>Loading contribution data…</p>}><Activity /></Suspense></div></details>
-          <details name="portfolio-extras"><summary>Editing and motion reel</summary><div id="reel"><Reel /></div></details>
-        </div>
-        <Contact />
+        <CinematicStory>
+          <Hero />
+          <Work />
+          <EditorialSections />
+          <RecoveredWork />
+          <div className="shell extras">
+            <details name="portfolio-extras"><summary>GitHub activity</summary><div id="github"><Suspense fallback={<p>Loading contribution data…</p>}><Activity /></Suspense></div></details>
+
+          </div>
+          <div id="reel" className="recovered-reel"><Reel /></div>
+          <Contact />
+        </CinematicStory>
       </main>
       <Footer />
     </>

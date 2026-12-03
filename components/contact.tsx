@@ -7,6 +7,9 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import Link from "next/link";
+import { HeroScene } from "./hero-scene";
+import { StoryControls } from "./cinematic-story";
 import { ArrowUpRight } from "lucide-react";
 import { contactForm, email, socials } from "@/lib/data";
 
@@ -184,9 +187,10 @@ export function Contact() {
   const disabled = status === "sending" || !ready || cooldownUntil > 0;
 
   return (
-    <section id="contact" className="section contact-panel" tabIndex={-1} aria-labelledby="contact-title">
-      <div className="shell contact-layout">
-        <div>
+    <section id="contact" className="contact-panel cinematic-contact" tabIndex={-1} aria-labelledby="contact-title">
+      <div className="cinematic-stage cinematic-return" data-shot="return">
+        <HeroScene poster="/cinematic/return.webp" priority={false} />
+        <div className="shell cinematic-return-copy">
           <p className="eyebrow">06 / Contact</p>
           <h2 id="contact-title">Let’s build<br />something meaningful.</h2>
           <div className="actions contact-actions">
@@ -195,10 +199,14 @@ export function Contact() {
           </div>
           <p className="contact-address"><span ref={emailRef}>{email}</span></p>
           <div className="actions">
+            <Link href="/resume" className="text-link">Resume <ArrowUpRight /></Link>
             {socials.filter(({ label }) => label !== "Instagram").map(({ label, url }) => <a className="text-link" key={url} href={url}>{label} <ArrowUpRight /></a>)}
           </div>
         </div>
-        <div>
+        <StoryControls finale />
+      </div>
+      <div className="shell contact-form-area">
+        <h3>Send a message</h3>
               <form
                 noValidate
                 onSubmit={handleSubmit}
@@ -303,7 +311,6 @@ export function Contact() {
                   </div>
                 </div>
               </form>
-        </div>
       </div>
     </section>
   );

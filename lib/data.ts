@@ -276,6 +276,7 @@ export interface Project {
   discipline?: string;
   image?: string;
   imageAlt?: string;
+  preview?: { src: string; type: "video/webm" | "video/mp4"; label: string };
   distribution?: { label: string; url: string }[];
   liveUrl?: string;
   repoUrl?: string;
@@ -391,6 +392,7 @@ export const projects: Project[] = [
     discipline: "Applied machine learning",
     imageAlt: "FraudLens reviewer dashboard showing transaction decision counts and review health",
     image: "/work/fraudlens.webp",
+    preview: { src: "/work/fraudlens-walkthrough.webm", type: "video/webm", label: "Original product walkthrough" },
     year: "2026",
     role: "Solo project · ML + backend",
     description:
@@ -456,6 +458,8 @@ export const projects: Project[] = [
   {
     slug: "outline-studio",
     title: "Outline Studio",
+    preview: { src: "/work/outline-workflow.mp4", type: "video/mp4", label: "Original workflow demonstration" },
+    image: "/work/outline-workflow.webp",
     year: "2026",
     role: "Document tooling",
     status: "Implemented application",

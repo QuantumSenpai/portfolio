@@ -1,7 +1,10 @@
 // Coordinates are normalized against portal.webp, with the origin at the upper left.
 const wind = `
+  uniform float uWind;
+  uniform float uCalm;
+  uniform float uWindShift;
   vec2 drift(float time) {
-    return vec2(-0.026 * time + 0.014 * sin(time * 0.71) + 0.004 * sin(time * 1.83),
+    return vec2(-(0.019 - uCalm * 0.010) * time + (0.012 + uWind * 0.009) * sin(time * 0.71) + 0.004 * sin(time * 1.83),
                 -0.0025 * time + 0.005 * sin(time * 0.53));
   }
 `;
@@ -18,6 +21,9 @@ export const mistFragment = `
   uniform vec4 uImage;
   uniform float uTime;
   uniform float uDetail;
+  uniform float uStorm;
+  uniform vec2 uStone;
+  uniform float uImpact;
   uniform vec2 uPointer;
   ${wind}
   float hash(vec2 p) {
@@ -35,14 +41,19 @@ export const mistFragment = `
     vec2 uv = (screen - uImage.xy) / uImage.zw;
     float floorBand = exp(-square((uv.y - 0.701) * 27.0));
     float localLight = exp(-square((uv.x - 0.795) * 5.8));
-    vec2 p = (uv - drift(uTime)) * vec2(20.0, 51.0);
+    vec2 p = (uv - drift(uTime) + vec2(uWindShift,0.0)) * vec2(20.0, 51.0);
     float texture = noise(p + vec2(0.0, noise(p * 0.43) * 1.4));
     if (uDetail > 0.5) texture = mix(texture, noise(p * 2.15), 0.24);
-    float bank = smoothstep(0.26, 0.85, texture) * floorBand * localLight;
+    float backBank = smoothstep(.31,.84,noise(p * vec2(.55,.84) + vec2(uTime*.025,2.1))) *
+      exp(-square((uv.y - .678) * 39.0)) * localLight;
+    float bank = (smoothstep(0.26, 0.85, texture) * floorBand + backBank * .55) * localLight;
+    float cloud = exp(-square((uv.y - .37) * 7.0) - square((uv.x - .84) * 4.3)) * uStorm;
     float bounce = exp(-square((uv.y - 0.735) * 38.0) - square((uv.x - 0.797) * 10.0));
     float shimmer = 0.83 + 0.11 * sin(uTime * 0.7) + uPointer.x * 0.035;
     float air = exp(-square((uv.x - 0.788) * 14.0) - square((uv.y - 0.61) * 8.0));
-    gl_FragColor = vec4(0.45, 0.70, 0.89, bank * 0.18 + bounce * 0.054 * shimmer + air * 0.036 * shimmer);
+    vec2 kicked = (screen-uStone) / vec2(max(uImage.w*.024,9.0),max(uImage.z*.016,11.0));
+    float stoneDust = uImpact * exp(-dot(kicked,kicked)) * noise(kicked * 6.0 + vec2(uTime*2.0,0.0));
+    gl_FragColor = vec4(0.45, 0.70, 0.89, bank * (0.19 + 0.043 * uWind) + bounce * 0.064 * shimmer + air * (0.04 + uWind * .018) * shimmer + cloud*.043 + stoneDust*.15);
   }
 `;
 
@@ -69,8 +80,8 @@ export const dustVertex = `
     float x = mix(0.719, 0.858, rand(birth * 2.0));
     if (side < 0.55) x = side < 0.31 ? 0.719 : 0.858;
     float y = mix(0.283, 0.705, pow(rand(birth * 4.4), 0.52));
-    vec2 uv = vec2(x, y) + (drift(uTime) - drift(start)) * depth;
-    uv.y += sin(uTime * 1.22 + seed) * age * 0.011 + uPointer.y * age * 0.003;
+    vec2 uv = vec2(x, y) + (drift(uTime) - drift(start) - vec2(uWind * 0.023 * age * lifetime,0.0)) * depth;
+    uv.y += sin(uTime * 1.22 + seed) * age * (0.009 + 0.013 * uWind) + uPointer.y * age * 0.003;
     uv.x += uPointer.x * age * 0.006;
     vec2 position = (uImage.xy + uv * uImage.zw) / uViewport;
     gl_Position = vec4(position.x * 2.0 - 1.0, 1.0 - position.y * 2.0, 0.0, 1.0);

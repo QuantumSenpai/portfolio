@@ -27,7 +27,7 @@ export function Work() {
           </ul>
         </div>
         <ul className="archive-list">
-          {archive.map((project) => <li key={project.slug}><div><h3>{project.title}</h3><p>{project.description}</p><p className="tech">{[project.status, ...project.tags].filter(Boolean).join(" / ")}</p></div><ProjectLinks project={project} caseLink={project.featured} /></li>)}
+          {archive.map((project) => <li key={project.slug}><div><h3>{project.title}</h3><p>{project.description}</p><p className="tech">{[project.status, ...project.tags].filter(Boolean).join(" / ")}</p></div>{project.preview && <details className="archive-preview"><summary>{project.preview.label}</summary><video controls playsInline preload="none" poster={project.image}><source src={project.preview.src} type={project.preview.type} /></video></details>}<ProjectLinks project={project} caseLink={project.featured} /></li>)}
         </ul>
         <h3 className="archive-heading">{reposSection.heading}</h3>
         <ul className="repo-list">

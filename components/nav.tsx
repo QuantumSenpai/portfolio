@@ -2,21 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Monogram } from "./monogram";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 export const sections = [
   ["work", "Work"], ["about", "About"], ["expertise", "Expertise"],
   ["experience", "Journey"], ["contact", "Contact"],
 ];
-
-export function Monogram() {
-  return (
-    <svg className="monogram" viewBox="0 0 36 36" width="36" height="36" fill="none" aria-hidden="true">
-      <path d="M1 1h34v34H1z" stroke="currentColor" opacity=".36" />
-      <path d="M10 9h4v18h-4zM16 17l8-8h5l-9 9 9 9h-5l-8-8z" fill="currentColor" />
-    </svg>
-  );
-}
 
 export function Nav({ home = false }: { home?: boolean }) {
   const [scrolled, setScrolled] = useState(false);

@@ -943,7 +943,7 @@ export interface ReelSectionConfig {
 
 export const reelSection: ReelSectionConfig = {
   eyebrow: "005 / Reel",
-  heading: "Frames I've cut.",
+  heading: "Beyond code.",
   channelUrl: "https://www.youtube.com/@KyzennFxx",
 };
 

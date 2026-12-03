@@ -9,7 +9,6 @@ import {
 } from "react";
 import Link from "next/link";
 import { HeroScene } from "./hero-scene";
-import { StoryControls } from "./cinematic-story";
 import { ArrowUpRight } from "lucide-react";
 import { contactForm, email, socials } from "@/lib/data";
 
@@ -189,10 +188,11 @@ export function Contact() {
   return (
     <section id="contact" className="contact-panel cinematic-contact" tabIndex={-1} aria-labelledby="contact-title">
       <div className="cinematic-stage cinematic-return" data-shot="return">
-        <HeroScene poster="/cinematic/return.webp" priority={false} />
+        <HeroScene poster="/cinematic/threshold-return.webp" priority={false} />
         <div className="shell cinematic-return-copy">
           <p className="eyebrow">06 / Contact</p>
-          <h2 id="contact-title">Let’s build<br />something meaningful.</h2>
+          <h2 id="contact-title">Leave a mark.</h2>
+          <p className="contact-invitation">Let’s build something meaningful.</p>
           <div className="actions contact-actions">
             <a className="button primary" href={`mailto:${email}`}>Email me <ArrowUpRight /></a>
             <button className="button secondary" onClick={handleCopy} type="button" aria-live="polite">{copied ? "Copied" : "Copy email"}</button>
@@ -203,7 +203,6 @@ export function Contact() {
             {socials.filter(({ label }) => label !== "Instagram").map(({ label, url }) => <a className="text-link" key={url} href={url}>{label} <ArrowUpRight /></a>)}
           </div>
         </div>
-        <StoryControls finale />
       </div>
       <div className="shell contact-form-area">
         <h3>Send a message</h3>

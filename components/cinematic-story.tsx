@@ -1,28 +1,32 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Pause, Play, Wind } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { Monogram } from "./monogram";
-import { ramp, sceneAct, through, unit, type StoryAct } from "@/lib/cinematic-timeline";
+import { sceneAct, through, unit, type StoryAct } from "@/lib/cinematic-timeline";
 import type { createCinematicEngine } from "@/lib/cinematic-engine";
 
-const MotionControl = createContext({ available: false, paused: false, gust: false, toggle() {}, toggleWind() {} });
+const MotionControl = createContext({ paused:false, systemReduced:false, toggle() {} });
 
-export function useCinematicPaused() { return useContext(MotionControl).paused; }
+export function useCinematicPaused(){return useContext(MotionControl).paused;}
 
-export function StoryControls({ finale = false }: { finale?: boolean }) {
-  const motion = useContext(MotionControl);
-  if (!motion.available) return null;
+export function MotionPreferences(){
+  const motion=useContext(MotionControl);
   return (
-    <div className={`story-controls ${finale ? "story-controls-return" : ""}`}>
-      {!finale && !motion.paused && (
-        <button className="button secondary" type="button" aria-label="Increase doorway wind" aria-pressed={motion.gust} onClick={motion.toggleWind}><Wind /> <span>Portal wind</span></button>
-      )}
-      <button className="button secondary motion-button" type="button" onClick={motion.toggle}
-        aria-label={motion.paused ? "Resume cinematic motion" : "Pause cinematic motion"}>
-        {motion.paused ? <Play /> : <Pause />}
-      </button>
-    </div>
+    <details className="motion-preferences" onKeyDown={event=>{
+      if(event.key==="Escape"&&event.currentTarget.open){
+        event.stopPropagation();
+        event.currentTarget.open=false;
+        event.currentTarget.querySelector("summary")?.focus();
+      }
+    }}>
+      <summary aria-label="Motion preferences"><SlidersHorizontal size={16} /></summary>
+      <div className="motion-menu">
+        <label><input type="checkbox" checked={!motion.paused && !motion.systemReduced} disabled={motion.systemReduced} onChange={motion.toggle} /> Allow decorative motion</label>
+        {motion.systemReduced && <p>Reduced motion is enabled on your device.</p>}
+        <a href="#world-beyond" onClick={event=>{const menu=event.currentTarget.closest("details");if(menu)menu.open=false;}}>Skip cinematic experience</a>
+      </div>
+    </details>
   );
 }
 
@@ -30,10 +34,8 @@ export function CinematicStory({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const refresh = useRef(() => {});
   const paused = useRef(false);
-  const windControl = useRef(false);
-  const [showControls, setShowControls] = useState(false);
   const [isPaused, setPaused] = useState(false);
-  const [gustEnabled, setGustEnabled] = useState(false);
+  const [systemReduced, setSystemReduced] = useState(false);
   const [intro, setIntro] = useState(false);
 
   useEffect(() => {
@@ -51,20 +53,30 @@ export function CinematicStory({ children }: { children: ReactNode }) {
     let engine: Awaited<ReturnType<typeof createCinematicEngine>> = null;
     let failed = false, loading = false, disposed = false;
     let frame = 0, previous = 0, phaseAt = 0, time = 0;
-    let wind = 0, px = 0, py = 0, tx = 0, ty = 0, hover = 0;
+    let wind = 0, px = 0, py = 0, tx = 0, ty = 0;
+    let pointerX = -1, pointerY = -1, touchGustUntil = 0;
+    let touchStart: {x:number;y:number} | null = null;
     let shot: "arrival" | "return" | null = null;
     let stage: HTMLElement | null = null;
     let progress = 0, width = 0, height = 0, needsMeasure = true;
     let introTimer = 0, showIntro = false;
-    const plate = new window.Image();
     const poster = arrival.querySelector("img");
     let hasReachedOpening = !location.hash && scrollY < innerHeight*.5;
+    setSystemReduced(reduce.matches);
+    try {
+      paused.current = localStorage.getItem("kyzenn:motion-paused") === "true";
+    } catch {}
+    if (paused.current) {
+      setPaused(true);
+      node.dataset.paused = "true";
+      document.documentElement.dataset.motionPaused = "true";
+    }
 
     function mark(act: StoryAct) {
       if (node!.dataset.act !== act) node!.dataset.act = act;
     }
 
-    if (!reduce.matches && connectionAllowsMotion && hasReachedOpening && !document.hidden) {
+    if (!paused.current && !reduce.matches && connectionAllowsMotion && hasReachedOpening && !document.hidden) {
       try {
         if (!sessionStorage.getItem("kyzenn:intro")) {
           sessionStorage.setItem("kyzenn:intro", "1");
@@ -94,7 +106,8 @@ export function CinematicStory({ children }: { children: ReactNode }) {
       if (stage !== stageNow) {
         stage = stageNow;
         shot = stage === arrival ? "arrival" : stage ? "return" : null;
-        px = py = tx = ty = hover = 0;
+        px = py = tx = ty = 0;
+        pointerX = pointerY = -1;
         phaseAt = time;
       }
       if (!stage) {
@@ -119,14 +132,12 @@ export function CinematicStory({ children }: { children: ReactNode }) {
       if (!engine) {
         if (!loading && quality >= 2 && connectionAllowsMotion) {
           loading = true;
-          plate.src = "/cinematic/portal-plate.webp";
-          void Promise.all([plate.decode(), poster?.decode().catch(() => undefined)]).then(
+          void Promise.resolve(poster?.decode().catch(() => undefined)).then(
             () => import("@/lib/cinematic-engine"),
           ).then(({ createCinematicEngine: make }) => make(fallback, abort.signal)).then((result) => {
             if (disposed) { result?.dispose(); return; }
             engine = result;
             if (!engine) { fallback(); return; }
-            setShowControls(true);
             invalidate();
           }).catch((error: unknown) => {
             if (process.env.NODE_ENV === "development" && !disposed) console.warn("Cinematic scene fell back to its poster.", error);
@@ -140,15 +151,16 @@ export function CinematicStory({ children }: { children: ReactNode }) {
       previous = now;
       time += Math.min(gap,48)/1000;
       const dt = Math.min(gap,48)/1000;
-      const windTarget = shot === "arrival" ? Math.max(hover, Number(windControl.current)*.86)*(1-through(progress,.53,.84)) : 0;
-      wind += (windTarget-wind)*(1-Math.exp(-dt*2.15));
+      const doorHover=pointerX>=0&&engine.portalHit(pointerX,pointerY);
+      const windTarget=shot==="arrival"?(doorHover||now<touchGustUntil?1:0)*(1-through(progress,.77,.95)):0;
+      wind+=(windTarget-wind)*(1-Math.exp(-dt*(windTarget>wind?3.5:2.25)));
       px += (tx-px)*(1-Math.exp(-dt*5.5));
       py += (ty-py)*(1-Math.exp(-dt*5.5));
       engine.attach(stage,width,height);
       engine.paint({ stage:shot, progress,time: shot === "arrival" ? time : time-phaseAt,wind,px,py,frameGap:gap });
       if (shot === "arrival") {
-        stage.style.setProperty("--text-away", String(through(progress,.12,.67)));
-        stage.style.setProperty("--door-exposure", String(through(progress,.68,.91)*(.77+.23*through(progress,.92,1))));
+        stage.style.setProperty("--text-away", String(through(progress,.23,.73)));
+        stage.style.setProperty("--door-exposure", String(through(progress,.75,.962) * .94));
       } else {
         stage.style.setProperty("--return-light", String(1-through(progress,.02,.34)));
       }
@@ -176,19 +188,18 @@ export function CinematicStory({ children }: { children: ReactNode }) {
       stop();
       engine?.dispose();
       engine = null;
-      setShowControls(false);
       delete node!.dataset.cinematic;
       mark("CONTENT_WORLD");
     }
 
     function preferences() {
+      setSystemReduced(reduce.matches);
       if (reduce.matches) {
         stop();
         engine?.attach(null);
-        setShowControls(false);
         setIntro(false);
         delete node!.dataset.cinematic;
-      } else if (engine) setShowControls(true);
+      }
       invalidate();
     }
 
@@ -202,15 +213,23 @@ export function CinematicStory({ children }: { children: ReactNode }) {
       const box = arrival!.getBoundingClientRect();
       tx = 2*(event.clientX-box.left)/box.width-1;
       ty = 2*(event.clientY-box.top)/box.height-1;
-      const x = (tx+1)/2, y = (ty+1)/2;
-      const portalX = width < 768 ? .64 : .79;
-      hover = (1-ramp(Math.hypot((x-portalX)*2.25,y-.51),.07,.40));
+      pointerX=event.clientX;
+      pointerY=event.clientY;
     }
-
-    function leave() { tx = ty = hover = 0; }
+    function leave(){tx=ty=0;pointerX=pointerY=-1;}
+    function touchDown(event:PointerEvent){
+      if(event.pointerType==="touch"&&!(event.target as HTMLElement).closest("a,button,summary,input"))
+        touchStart={x:event.clientX,y:event.clientY};
+    }
+    function touchUp(event:PointerEvent){
+      if(touchStart&&event.pointerType==="touch"&&Math.hypot(event.clientX-touchStart.x,event.clientY-touchStart.y)<12&&engine?.portalHit(event.clientX,event.clientY))touchGustUntil=performance.now()+1700;
+      touchStart=null;
+    }
+    function touchCancel(){touchStart=null;}
 
     refresh.current = () => {
       node.dataset.paused = String(paused.current);
+      document.documentElement.dataset.motionPaused = String(paused.current);
       if (paused.current) stop();
       else invalidate();
     };
@@ -222,6 +241,9 @@ export function CinematicStory({ children }: { children: ReactNode }) {
     window.addEventListener("pageshow", invalidate);
     arrival.addEventListener("pointermove", pointer, { passive:true });
     arrival.addEventListener("pointerleave", leave);
+    arrival.addEventListener("pointerdown", touchDown, {passive:true});
+    arrival.addEventListener("pointerup", touchUp, {passive:true});
+    arrival.addEventListener("pointercancel", touchCancel);
     reduce.addEventListener("change", preferences);
     document.addEventListener("visibilitychange", visibility);
     invalidate();
@@ -237,6 +259,10 @@ export function CinematicStory({ children }: { children: ReactNode }) {
       window.removeEventListener("pageshow", invalidate);
       arrival.removeEventListener("pointermove", pointer);
       arrival.removeEventListener("pointerleave", leave);
+      arrival.removeEventListener("pointerdown", touchDown);
+      arrival.removeEventListener("pointerup", touchUp);
+      arrival.removeEventListener("pointercancel", touchCancel);
+      delete document.documentElement.dataset.motionPaused;
       reduce.removeEventListener("change", preferences);
       document.removeEventListener("visibilitychange", visibility);
       refresh.current = () => {};
@@ -245,15 +271,15 @@ export function CinematicStory({ children }: { children: ReactNode }) {
 
   return (
     <MotionControl.Provider value={{
-      available:showControls, paused:isPaused, gust:gustEnabled,
+      paused:isPaused,
+      systemReduced,
       toggle() {
         paused.current = !paused.current;
         setPaused(paused.current);
+        try {
+          localStorage.setItem("kyzenn:motion-paused", String(paused.current));
+        } catch {}
         refresh.current();
-      },
-      toggleWind() {
-        windControl.current = !windControl.current;
-        setGustEnabled(windControl.current);
       },
     }}>
       <div ref={root} className="cinematic-story" data-act="BOOT">

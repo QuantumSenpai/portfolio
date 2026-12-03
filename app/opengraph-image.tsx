@@ -22,7 +22,8 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", fontSize: 26, color: "#91BCDF" }}>
-          {heroCopy.headline.first}
+          <svg viewBox="0 0 64 64" width="32" height="32" style={{marginRight:16}}><path fill="#C3DDF0" d="M12 51 47 9 56 5 54 15 21 57 12 59zM9 40l9-11 9 7-7 9zM31 44l8-10 12 17-10 4z"/></svg>
+          Through the Threshold
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -30,12 +31,12 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               fontSize: 72,
-              fontWeight: 700,
+              fontWeight: 500,
               letterSpacing: "-0.03em",
               lineHeight: 1,
             }}
           >
-            {heroCopy.headline.second}
+            {heroCopy.headline.first} {heroCopy.headline.second}
           </div>
           <div style={{ display: "flex", fontSize: 30, color: "#A3ADBC" }}>
             {heroCopy.subcopy}

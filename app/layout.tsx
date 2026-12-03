@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/space-grotesk/wght.css";
+import "@fontsource-variable/instrument-sans/wght.css";
 import "@fontsource-variable/geist/wght.css";
 import "@fontsource-variable/geist-mono/wght.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -8,7 +8,7 @@ import "./globals.css";
 
 const siteUrl = process.env.SITE_URL ?? "https://getkisu.tech";
 
-const title = "Krishnendu Adak — Engineering Portfolio";
+const title = "Through the Threshold — Krishnendu Adak";
 const description =
   "Krishnendu Adak (Kisu) — CSE student, web developer, video editor and NLP/ML enthusiast from Ghatal, West Bengal.";
 

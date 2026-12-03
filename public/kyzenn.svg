@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path fill="#080c11" d="M0 0h64v64H0z"/>
-  <path fill="#e9f4ff" d="M12 10h10v19l20-19h14L34 32l22 22H42L22 35v19H12z"/>
-  <path fill="none" stroke="#759bbd" stroke-width="2" d="M9 4h46l5 5v46l-5 5H9l-5-5V9z"/>
+  <style>path{fill:#101923}@media(prefers-color-scheme:dark){path{fill:#e6edf3}}</style>
+  <path d="M12 51 47 9 56 5 54 15 21 57 12 59zM9 40l9-11 9 7-7 9zM31 44l8-10 12 17-10 4z"/>
 </svg>

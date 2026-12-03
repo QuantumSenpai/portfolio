@@ -23,6 +23,24 @@ The local portfolio serves the assets below from its own origin. The source art 
 - No MP4, WebM or character rig was found in tracked pre-revamp portfolio history. Project recordings were recovered from the associated product repositories. The previously supplied external portal MP4 remains a reference, with no redistribution rights established here.
 - The prior ownership verification HTML was restored from `345d7dd`. The former favicon and logo graphics remain available in Git history and the Phase 02 poster is preserved.
 
-## Rebuilding the rig
+## Earlier Wayfarer rig
 
-Run Blender in background mode from the repo root with `blender -b -t 4 -P art/build-cinematic.py`. It imports the dedicated `art/portal-lighting.blend` study into a separate scene and saves `art/wayfarer-cinematic.blend` and the runtime GLB. The source blend contains camera keys and opening and return shot markers. The browser uses a re-timed seven-clip armature over the matched landscape plate. This keeps the live actor and rock in three dimensions and the expensive landscape lighting in the plate.
+The retained `art/wayfarer-cinematic.blend` and its runtime GLB were produced by the version of `art/build-cinematic.py` at `4197cf0`. This earlier composition used a seven-clip armature over the matched landscape plate. The active pipeline below exports to separate paths.
+
+## Through the Threshold
+
+| Asset | Provenance | Usage |
+| --- | --- | --- |
+| `art/threshold-character.blend` and `public/cinematic/threshold.glb` | Original rig, joint animation, wardrobe, katana, scabbard and standalone skinned export from `art/build-cinematic.py` | Runtime character, stone and eleven named clips |
+| `art/threshold-blade.blend`, `signature-blade.glb` and `signature-blade.webp` | The same hand-bound prop geometry extracted by `art/render-signature.py` and rendered with Blender Cycles | Achievements and memories studio imagery, editable and runtime-ready standalone exports |
+| `public/cinematic/terrain-{albedo,normal,roughness}.webp` | Rob Tuytel’s [Rocks Ground 04](https://polyhaven.com/a/rocks_ground_04), [CC0](https://polyhaven.com/license). Converted from Poly Haven’s 1K downloads | 768px albedo and tangent-space OpenGL normal maps, 384px roughness. The base color was desaturated for the graphite palette. Applied to actual height-field and rock geometry |
+| `public/cinematic/threshold-{arrival,return}.webp` | Live Three.js frame captures with foreground typography hidden | Independent static and reduced-motion fallbacks |
+| `public/journey/nexbyte-{team,award}.webp` | Cropped photographs from the user’s local `Hacktoberfest × AKI Hacks 2026 team win.png` | Genuine memories. Event and team identified in the source image, track corroborated by the organizer announcement and Bodhini project |
+| `public/journey/vbyld-participation.webp` | User’s local Ministry of Youth Affairs & Sports / MY Bharat certificate for online quiz participation | Participation certificate only, dated 17 September 2026. No independent credential URL was visible |
+| `public/kyzenn.svg`, favicon/PNG exports and `components/monogram.tsx` | Original blade-inspired vector silhouette and hand-authored signature paths | Navigation, loader, footer, About, icons and social preview |
+
+The official [Jujutsu Kaisen 0 character announcement](https://jujutsukaisen-movie.jp/news/2021_1004.html) informed the ivory jacket, modern shape and reserved posture. No franchise assets are bundled. The original project rail implements inertial motion independently. The [reference repository](https://github.com/Animmaster/Smooth-scroll-Slider) was used for interaction direction and supplied no code to this build.
+
+The two browser shots share one perspective scene and one GPU context. The landscape has procedural elevation, textured PBR rock materials, shadow-map and contact-shadow passes, and obscured distance through fog. Desktop puddles use a 384 × 232 planar reflection (reduced further on Balanced), sampled with ripples and a shore mask. Low quality retains the lit terrain and emissive portal with simplified surface shading. Sky, mist and dust use shader and geometry layers. The skin and clothing deformation are authored, with approximate foot contact and no simulation claim.
+
+From the repository root, run `blender -b -t 4 -P art/build-cinematic.py` first to rebuild the source character scene and runtime GLB. Then run `blender -b -t 4 -P art/render-signature.py` to rebuild the extracted prop scene and studio PNG. The prop script accepts `THRESHOLD_PROP_PNG` as its render destination. Convert the transparent PNG to WebP for the site.

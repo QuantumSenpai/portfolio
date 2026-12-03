@@ -8,6 +8,7 @@ export interface ContributionDay {
 
 export interface GithubActivity {
   totalContributions: number;
+  fetchedAt?: string;
   weeks: { contributionDays: ContributionDay[] }[];
 }
 
@@ -95,6 +96,7 @@ export async function getGithubActivity(): Promise<GithubActivity | null> {
 
     return {
       totalContributions: calendar.totalContributions ?? 0,
+      fetchedAt: response.headers.get("date") ?? undefined,
       weeks: calendar.weeks.map((week) => ({
         contributionDays: week.contributionDays ?? [],
       })),

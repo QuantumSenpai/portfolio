@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { MotionPreferences } from "./cinematic-story";
 import { Monogram } from "./monogram";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
@@ -63,6 +64,7 @@ export function Nav({ home = false }: { home?: boolean }) {
                 setOpen(false);
               }}>{label}</Link>
           ))}
+          {home && <MotionPreferences />}
           <Link className="button resume-link" href="/resume" onClick={() => setOpen(false)}>Resume <ArrowUpRight /></Link>
         </nav>
       </div>

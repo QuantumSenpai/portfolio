@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext,useContext,useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { m, useReducedMotion, type Variants } from "framer-motion";
 import { reelSection, videos, type ReelVideo } from "@/lib/data";
@@ -14,8 +14,25 @@ const HOVER_TRANSITION = {
 const PLAY_PILL =
   "pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1.5 font-mono text-sm tracking-[0.04em] text-bg opacity-0 transition-opacity group-hover/play:opacity-100 group-focus-visible/play:opacity-100 [@media(pointer:coarse)]:opacity-100";
 
+const ReelPlayback=createContext<{active:string|null;open:(id:string|null)=>void}>({active:null,open(){}});
+function useReelPlayer(id:string){
+  const {active,open}=useContext(ReelPlayback);
+  const frame=useRef<HTMLDivElement>(null);
+  const playing=active===id;
+  useEffect(()=>{
+    if(!playing||!frame.current)return;
+    const observer=new IntersectionObserver(([event])=>{if(!event.isIntersecting)open(null);},{threshold:.05});
+    observer.observe(frame.current);
+    const stop=()=>{if(document.hidden)open(null);};
+    document.addEventListener("visibilitychange",stop);
+    return ()=>{observer.disconnect();document.removeEventListener("visibilitychange",stop);};
+  },[open,playing]);
+  return {frame,playing,start:()=>open(id)};
+}
+
 export function Reel() {
   const shouldReduceMotion = useReducedMotion();
+  const [activeVideo,setActiveVideo] = useState<string|null>(null);
 
   const containerVariants: Variants = {
     hidden: {},
@@ -39,6 +56,7 @@ export function Reel() {
   const shorts = playable.filter((video) => video.kind === "short");
 
   return (
+    <ReelPlayback.Provider value={{active:activeVideo,open:setActiveVideo}}>
     <section className="relative w-full py-24 sm:py-32 scroll-mt-[72px]">
       <div className="mx-auto w-full max-w-[1680px] px-5 md:px-10 lg:px-16">
 
@@ -52,7 +70,7 @@ export function Reel() {
             {reelSection.eyebrow}
           </span>
           <h2
-            style={{ fontWeight: 800, letterSpacing: "-0.04em" }}
+            style={{ fontWeight: 460, letterSpacing: "-0.045em" }}
             className="mt-4 font-display text-ink text-[length:var(--text-h2)] [text-wrap:balance]"
           >
             {reelSection.heading}
@@ -96,22 +114,23 @@ export function Reel() {
         {shorts.length > 0 && <ShortsRail shorts={shorts} />}
       </div>
     </section>
+    </ReelPlayback.Provider>
   );
 }
 
 function EditCard({ video }: { video: ReelVideo }) {
-  const [playing, setPlaying] = useState(false);
+  const {frame,playing,start}=useReelPlayer(video.id);
 
   const thumbnail = video.thumb ?? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
 
   return (
     <div>
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-ink/15 bg-surface">
+      <div ref={frame} className="relative aspect-video w-full overflow-hidden rounded-xl border border-ink/15 bg-surface">
         {playing ? (
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`}
             title={video.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             loading="lazy"
             className="absolute inset-0 h-full w-full"
@@ -119,8 +138,8 @@ function EditCard({ video }: { video: ReelVideo }) {
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
-            aria-label={`Play: ${video.title}`}
+            onClick={start}
+            aria-label={`Open player: ${video.title}`}
             className="group/play absolute inset-0 flex h-full w-full items-center justify-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2"
           >
             <Image
@@ -264,19 +283,19 @@ function ShortsRail({ shorts }: { shorts: ReelVideo[] }) {
 }
 
 function ShortCard({ video }: { video: ReelVideo }) {
-  const [playing, setPlaying] = useState(false);
+  const {frame,playing,start}=useReelPlayer(video.id);
 
   const thumbnail =
     video.thumb ?? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
 
   return (
     <div>
-      <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl border border-ink/15 bg-surface">
+      <div ref={frame} className="relative aspect-[9/16] w-full overflow-hidden rounded-xl border border-ink/15 bg-surface">
         {playing ? (
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`}
             title={video.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             loading="lazy"
             className="absolute inset-0 h-full w-full"
@@ -284,8 +303,8 @@ function ShortCard({ video }: { video: ReelVideo }) {
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
-            aria-label={`Play: ${video.title}`}
+            onClick={start}
+            aria-label={`Open player: ${video.title}`}
             className="group/play absolute inset-0 flex h-full w-full items-center justify-center focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2"
           >
             <Image
@@ -293,7 +312,7 @@ function ShortCard({ video }: { video: ReelVideo }) {
               alt=""
               fill
               sizes="(min-width: 1024px) 22vw, 200px"
-              className="scale-[1.4] object-cover"
+              className="object-contain bg-black"
             />
             <span className={PLAY_PILL} style={HOVER_TRANSITION}>
               <span aria-hidden="true" className="text-sm leading-none">

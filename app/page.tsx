@@ -10,34 +10,34 @@ import { Reel } from "@/components/reel";
 import { Contact } from "@/components/contact";
 import { CinematicStory } from "@/components/cinematic-story";
 import { RecoveredWork } from "@/components/recovered-work";
+import { PersonalArchive } from "@/components/personal-archive";
 import { Footer } from "@/components/footer";
 
 async function Activity() {
   const activity = await getGithubActivity();
   return activity ? <GitHubActivity activity={activity} /> : (
-    <p>Contribution data is currently unavailable. <a className="text-link" href={githubSection.profileUrl}>View on GitHub</a></p>
+    <p className="contrib-unavailable">Contribution data is currently unavailable. <a className="text-link" href={githubSection.profileUrl}>View on GitHub</a></p>
   );
 }
 
 export default function Home() {
   return (
-    <>
+    <CinematicStory>
       <Nav home />
       <main id="main" tabIndex={-1}>
-        <CinematicStory>
-          <Hero />
-          <Work />
-          <EditorialSections />
-          <RecoveredWork />
-          <div className="shell extras">
-            <details name="portfolio-extras"><summary>GitHub activity</summary><div id="github"><Suspense fallback={<p>Loading contribution data…</p>}><Activity /></Suspense></div></details>
-
-          </div>
-          <div id="reel" className="recovered-reel"><Reel /></div>
-          <Contact />
-        </CinematicStory>
+        <Hero />
+        <Work />
+        <EditorialSections />
+        <RecoveredWork />
+        <section className="shell section contributions-panel" id="github" aria-labelledby="contributions-title">
+          <p className="eyebrow">Open-source activity</p><h2 id="contributions-title">On GitHub.</h2>
+          <Suspense fallback={<p>Loading contribution data…</p>}><Activity /></Suspense>
+        </section>
+        <PersonalArchive />
+        <div id="reel" className="recovered-reel"><Reel /></div>
+        <Contact />
       </main>
       <Footer />
-    </>
+    </CinematicStory>
   );
 }

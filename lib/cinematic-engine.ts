@@ -1,337 +1,356 @@
 import {
-  AmbientLight, AnimationAction, AnimationMixer, BufferAttribute, BufferGeometry,
-  Color, DirectionalLight, DoubleSide, Euler, Mesh, OrthographicCamera, Points, Scene, SkinnedMesh,
-  ShaderMaterial, Texture, Vector2, Vector3, Vector4, WebGLRenderer,
-  type Material, type Object3D,
+  ACESFilmicToneMapping, AnimationMixer, BufferAttribute, BufferGeometry, CatmullRomCurve3,
+  Euler, Mesh, MeshStandardMaterial, PerspectiveCamera, Plane, PlaneGeometry,
+  PCFSoftShadowMap, Points, Raycaster, RepeatWrapping, ShaderMaterial, SkinnedMesh, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
+  type AnimationAction, type Material, type Object3D,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { dustFragment, dustVertex, mistFragment, mistVertex } from "./portal-shaders";
-import { blend, ramp, smooth, through, unit } from "./cinematic-timeline";
+import { blend, ramp, through, unit } from "./cinematic-timeline";
+import { createThresholdWorld, doorway, groundAt } from "./threshold-world";
 
 const tiers = [
-  { name: "high", pixels: 700_000, ratio: 1.15, interval: 15.7, dust: 62, detail: 1 },
-  { name: "balanced", pixels: 425_000, ratio: .85, interval: 21.2, dust: 42, detail: 1 },
-  { name: "low", pixels: 240_000, ratio: .67, interval: 30, dust: 24, detail: 0 },
+  { name:"high", pixels:760_000, scale:1.12, interval:15.5, particles:98, reflection:1 },
+  { name:"balanced", pixels:452_000, scale:.87, interval:22, particles:64, reflection:.65 },
+  { name:"low", pixels:244_000, scale:.65, interval:30, particles:37, reflection:0 },
 ] as const;
 
 export type Shot = {
-  stage: "arrival" | "return";
-  progress: number;
-  time: number;
-  wind: number;
-  px: number;
-  py: number;
-  frameGap: number;
+  stage:"arrival"|"return"; progress:number; time:number; wind:number;
+  px:number; py:number; frameGap:number;
 };
 
+const path = (points:number[][]) => new CatmullRomCurve3(points.map(([x,y,z])=>new Vector3(x,y,z)),false,"centripetal");
+const arrivalCamera=path([[-.64,1.72,11.25],[-.76,1.67,7.56],[-.20,1.60,3.93],[.72,1.51,.36],[1.39,1.53,-3.81],[2.06,1.52,-6.96],[2.13,1.54,-8.66]]);
+const arrivalLook=path([[-1.13,1.6,-6.2],[-.30,1.58,-6.7],[.52,1.62,-8.6],[1.62,1.75,-10.4],[2.07,1.73,-11.7],[2.10,1.70,-13],[2.12,1.69,-14.3]]);
+const returnCamera=path([[-3.6,1.83,6.34],[-3.08,1.71,5.04],[-2.1,1.49,3.22],[-1.71,1.33,2.64]]);
+const returnLook=path([[.71,1.46,-6.9],[.08,1.24,-4.45],[-.24,.91,-2.78],[-.39,.77,-2.68]]);
+
 export async function createCinematicEngine(onLoss: () => void, signal: AbortSignal) {
-  const gltf = await new GLTFLoader().loadAsync("/cinematic/wayfarer.glb");
-  const actor = gltf.scene;
-  const foundStone = actor.getObjectByName("Finale_basalt") ?? actor.getObjectByName("Finale basalt");
-  if (!foundStone) throw new Error("The finale stone is missing from the cinematic GLB.");
-  const stone: Object3D = foundStone;
+  const loader=new TextureLoader();
+  const loadMap=(name:string)=>loader.loadAsync(`/cinematic/terrain-${name}.webp`).then(texture=>{
+    texture.wrapS=texture.wrapT=RepeatWrapping;
+    if(name==="albedo")texture.colorSpace=SRGBColorSpace;
+    texture.anisotropy=4;
+    return texture;
+  }).catch(()=>undefined);
+  const [gltf,color,normal,rough]=await Promise.all([
+    new GLTFLoader().loadAsync("/cinematic/threshold.glb"),loadMap("albedo"),loadMap("normal"),loadMap("roughness"),
+  ]);
+  const actor=gltf.scene;
+  const found=actor.getObjectByName("Finale_basalt");
+  if(!found) throw new Error("Finale basalt missing from the character export.");
+  const stone:Object3D=found;
   stone.removeFromParent();
-
-  const geometry = new Set<BufferGeometry>();
-  const materials = new Set<Material>();
-  const textures = new Set<Texture>();
-  function track(node: Object3D) {
-    if (!(node instanceof Mesh)) return;
-    geometry.add(node.geometry);
-    for (const material of (Array.isArray(node.material) ? node.material : [node.material])) {
-      materials.add(material);
-      for (const value of Object.values(material)) if (value instanceof Texture) textures.add(value);
+  const {scene,clothTexture,rockTexture,reflection,moon,light}=createThresholdWorld({color,normal,rough});
+  scene.add(actor,stone);
+  actor.traverse((node)=>{
+    if(!(node instanceof Mesh)||!(node.material instanceof MeshStandardMaterial))return;
+    node.castShadow=true;
+    if(/ivory|binding|sole/i.test(node.material.name)){
+      node.material.bumpMap=clothTexture;
+      node.material.bumpScale=.007;
     }
+    if(/steel/i.test(node.material.name)){
+      node.material.metalness=.71;
+      node.material.roughness=.29;
+    }
+  });
+  stone.traverse(node=>{
+    if(node instanceof Mesh&&node.material instanceof MeshStandardMaterial){
+      node.castShadow=node.receiveShadow=true;
+      if(color)node.material.map=color;
+      if(normal){
+        node.material.normalMap=normal;
+        node.material.normalScale.set(.53,.53);
+      }else{
+        node.material.bumpMap=rockTexture;
+        node.material.bumpScale=.026;
+      }
+    }
+  });
+  function disposeScene(){
+    const materials=new Set<Material>();
+    const textureSet=new Set<Texture>([clothTexture,rockTexture]);
+    const geometry=new Set<BufferGeometry>();
+    scene.traverse((node)=>{
+      if(!(node instanceof Mesh || node instanceof Points))return;
+      geometry.add(node.geometry);
+      for(const mat of (Array.isArray(node.material)?node.material:[node.material])){
+        materials.add(mat);
+        for(const value of Object.values(mat))if(value instanceof Texture)textureSet.add(value);
+      }
+    });
+    reflection.dispose();
+    geometry.forEach(item=>item.dispose());
+    materials.forEach(item=>item.dispose());
+    textureSet.forEach(item=>item.dispose());
   }
-  actor.traverse(track);
-  stone.traverse(track);
-  function disposeAssets() {
-    geometry.forEach((item) => item.dispose());
-    materials.forEach((item) => item.dispose());
-    textures.forEach((item) => item.dispose());
-  }
-
-  let renderer: WebGLRenderer;
-  try {
-    if (signal.aborted) { disposeAssets(); return null; }
-    renderer = new WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" });
+  if(signal.aborted){disposeScene();return null;}
+  let renderer:WebGLRenderer;
+  try{
+    renderer=new WebGLRenderer({antialias:false,alpha:false,powerPreference:"low-power"});
   } catch {
-    disposeAssets();
+    disposeScene();
     return null;
   }
-  renderer.setClearColor(0x000000, 0);
-  renderer.autoClear = false;
-  const canvas = renderer.domElement;
-  canvas.className = "portal-canvas cinematic-canvas";
-  canvas.setAttribute("aria-hidden", "true");
-  const onContextLost = (event: Event) => {
-    event.preventDefault();
-    onLoss();
-  };
-  canvas.addEventListener("webglcontextlost", onContextLost);
+  renderer.toneMapping=ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.1;
+  renderer.info.autoReset=false;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  const canvas=renderer.domElement;
+  canvas.className="portal-canvas cinematic-canvas";
+  canvas.setAttribute("aria-hidden","true");
 
-  const scene = new Scene();
-  const camera = new OrthographicCamera(0, 1, 0, -1, .1, 4096);
-  camera.position.z = 1800;
-  scene.add(actor, stone);
-  const fill = new AmbientLight(0x57728d, 1.6);
-  const rim = new DirectionalLight(0xa3d5ff, 3.7);
-  const flank = new DirectionalLight(0x6e91ad, .88);
-  rim.position.set(600, 800, -900);
-  flank.position.set(-300, 400, 370);
-  scene.add(fill, rim, flank);
-
-  const mixer = new AnimationMixer(actor);
-  const clips = new Map<string, AnimationAction>();
-  for (const clip of gltf.animations) {
-    const action = mixer.clipAction(clip).play();
-    action.paused = true;
-    action.weight = 0;
-    clips.set(clip.name, action);
+  const contextLoss=(event:Event)=>{event.preventDefault();onLoss();};
+  canvas.addEventListener("webglcontextlost",contextLoss);
+  const camera=new PerspectiveCamera(39,1,.045,148);
+  const target=new Vector3(), lightPoint=new Vector3();
+  const pointer=new Vector2(), hit=new Vector3(), ray=new Raycaster();
+  const portalPlane=new Plane(new Vector3(0,0,1),-doorway.z);
+  const mixer=new AnimationMixer(actor);
+  const clips=new Map<string,AnimationAction>();
+  for(const clip of gltf.animations){
+    const action=mixer.clipAction(clip).play();
+    action.paused=true;
+    action.weight=0;
+    clips.set(clip.name,action);
+  }
+  function play(name:string,time:number,weight:number,normalized=false){
+    const action=clips.get(name);
+    if(!action||weight<=.0001)return;
+    const seconds=action.getClip().duration;
+    action.time=normalized?unit(time)*(seconds-.001):time%seconds;
+    action.weight=weight;
   }
 
-  const planted = new Vector3(0, .42, -.08);
-  const blade = actor.getObjectByName("Tapered_curved_blade");
-  const kneelClip = clips.get("Kneel");
-  if (blade instanceof SkinnedMesh && kneelClip) {
-    kneelClip.time = kneelClip.getClip().duration - .0005;
-    kneelClip.weight = 1;
-    mixer.update(0);
-    actor.updateMatrixWorld(true);
-    const vertices = blade.geometry.getAttribute("position");
-    let tip = 0;
-    for (let i=1; i<vertices.count; i++) if (vertices.getY(i) < vertices.getY(tip)) tip = i;
-    planted.fromBufferAttribute(vertices,tip);
+  const finaleX=.84, finaleZ=-2.04, finaleYaw=-1.43;
+  const blade=actor.getObjectByName("Tapered_curved_blade");
+  const planted=new Vector3(.65,.42,-.06);
+  play("Place",1,1,true);
+  mixer.update(0);
+  actor.updateMatrixWorld(true);
+  if(blade instanceof SkinnedMesh){
+    const positions=blade.geometry.getAttribute("position");
+    let tip=0;
+    for(let i=1;i<positions.count;i++)if(positions.getY(i)<positions.getY(tip))tip=i;
+    planted.fromBufferAttribute(positions,tip);
     blade.applyBoneTransform(tip,planted);
-    blade.localToWorld(planted);
-    planted.applyEuler(new Euler(-.12,4.82,0));
-    kneelClip.weight = 0;
+    blade.localToWorld(planted).applyEuler(new Euler(0,finaleYaw,0));
   }
+  const stoneX=finaleX+planted.x, stoneZ=finaleZ+planted.z;
+  const stoneY=groundAt(stoneX,stoneZ);
+  stone.position.set(stoneX,stoneY-.035,stoneZ);
+  const contactHeight=planted.y+Math.max(-.038,groundAt(finaleX,finaleZ))+.012-stoneY;
+  stone.scale.y=Math.max(.47,Math.min(1.5,(contactHeight+.032)/.421));
 
-  const shade = new Scene();
-  const view = new OrthographicCamera(-1, 1, 1, -1, 0, 2);
-  view.position.z = 1;
-  const shared = {
-    uViewport: { value: new Vector2() }, uImage: { value: new Vector4() },
-    uTime: { value: 0 }, uPointer: { value: new Vector2() }, uWind: { value: 0 },
-    uStorm: { value: 0 }, uCalm: { value: 0 }, uWindShift: { value: 0 },
-    uStone: { value: new Vector2() }, uImpact: { value: 0 },
+  const shadowMaterial=new ShaderMaterial({
+    transparent:true, depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,
+    vertexShader:"varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:"varying vec2 v;void main(){gl_FragColor=vec4(.001,.003,.004,.65*(1.-smoothstep(.04,1.,dot(v,v))));}",
+  });
+  const shadow=new Mesh(new PlaneGeometry(1,1),shadowMaterial);
+  const stoneShadow=new Mesh(shadow.geometry,shadowMaterial);
+  shadow.rotation.x=stoneShadow.rotation.x=-Math.PI/2;
+  shadow.renderOrder=stoneShadow.renderOrder=1;
+  stoneShadow.scale.set(1.48,1.02,1);
+  stoneShadow.position.set(stoneX,stoneY+.018,stoneZ);
+  scene.add(shadow,stoneShadow);
+  const texturelessDust=new BufferGeometry();
+  texturelessDust.setAttribute("position",new BufferAttribute(new Float32Array(tiers[0].particles*3),3));
+  texturelessDust.setAttribute("seed",new BufferAttribute(Float32Array.from({length:tiers[0].particles},(_,index)=>index+1),1));
+  const dustMat=new ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{clock:{value:0},wind:{value:0},ratio:{value:1},quiet:{value:0},strike:{value:0},contact:{value:new Vector3(stoneX,stoneY+.2,stoneZ)}},
+    vertexShader:`attribute float seed;uniform float clock;uniform float wind;uniform float ratio;uniform float quiet;uniform float strike;uniform vec3 contact;varying float strength;
+      float r(float v){return fract(sin(v*41.73)*38197.163);}
+      void main(){
+        float life=mix(2.1,5.8,r(seed*1.8));float t=clock/life+r(seed*7.);float age=fract(t);
+        float born=seed+floor(t)*.31;
+        vec3 point=vec3(2.1+mix(-1.03,1.03,r(born*1.3)),.12+pow(r(born*5.7),1.6)*3.60,-6.89);
+        point+=vec3(-.40-wind*.57,.04, .62+wind*.73)*age*life;
+        point.x+=sin(age*13.+seed)*age*(.15+wind*.12);point.y+=sin(age*9.+seed*.71)*age*.17;
+        strength=smoothstep(.0,.19,age)*(1.-smoothstep(.49,1.,age))*(.24+r(seed*3.)*.46)*(1.-quiet*.8);
+        if(strike>.001&&seed<15.){float a=seed*2.399;point=contact+vec3(cos(a),.25+r(seed)*.42,sin(a))*(1.-strike)*.37;strength=strike*.42;}
+        vec4 view=modelViewMatrix*vec4(point,1.);
+        gl_Position=projectionMatrix*view;gl_PointSize=clamp((7.+r(seed*2.)*6.)*ratio/-view.z,1.,3.1);
+      }`,
+    fragmentShader:"varying float strength;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(.64,.83,1.,strength*(1.-smoothstep(.12,1.,d)));}",
+  });
+  const dust=new Points(texturelessDust,dustMat);
+  dust.frustumCulled=false;
+  dust.renderOrder=5;
+  scene.add(dust);
+  const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+  let level=fine?(navigator.hardwareConcurrency>=8?0:1):2;
+  let width=0,height=0,stageHeight=0,ratio=1,elapsed=0,avg=16.7,samples=0,draw=0;
+  let stage:HTMLElement|null=null;
+  const reflectionRender=reflection.onBeforeRender.bind(reflection);
+  reflection.onBeforeRender=(...args)=>{
+    const divisor=level===0?2:3;
+    if(draw%divisor===0 || reflection.forceUpdate){
+      reflection.forceUpdate=false;
+      reflectionRender(...args);
+    }
   };
-  const mistGeo = new BufferGeometry();
-  mistGeo.setAttribute("position", new BufferAttribute(new Float32Array([-1,-1,0, 3,-1,0, -1,3,0]), 3));
-  mistGeo.setAttribute("aPosition", new BufferAttribute(new Float32Array([-1,-1, 3,-1, -1,3]), 2));
-  const mist = new ShaderMaterial({
-    uniforms: { ...shared, uResolution: { value: new Vector2() }, uDetail: { value: 1 } },
-    vertexShader: mistVertex, fragmentShader: mistFragment, transparent: true, depthTest: false, depthWrite: false,
-  });
-  const mistPlane = new Mesh(mistGeo, mist);
-  mistPlane.frustumCulled = false;
-  shade.add(mistPlane);
-  const dustGeo = new BufferGeometry();
-  dustGeo.setAttribute("position", new BufferAttribute(new Float32Array(tiers[0].dust * 3), 3));
-  dustGeo.setAttribute("aSeed", new BufferAttribute(Float32Array.from({ length: tiers[0].dust }, (_, i) => i), 1));
-  const dust = new ShaderMaterial({
-    uniforms: { ...shared, uPixelRatio: { value: 1 } },
-    vertexShader: dustVertex, fragmentShader: dustFragment, transparent: true, depthTest: false, depthWrite: false,
-  });
-  const points = new Points(dustGeo, dust);
-  points.frustumCulled = false;
-  points.renderOrder = 1;
-  shade.add(points);
 
-  // A contact shadow softens the join between the rig and photographed ground.
-  const shadowGeo = new BufferGeometry();
-  shadowGeo.setAttribute("position", new BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,-1,0,1,1,0,-1,1,0]), 3));
-  const shadowMaterial = new ShaderMaterial({
-    transparent: true, depthWrite: false, side: DoubleSide,
-    vertexShader: "varying vec2 vPoint; void main(){vPoint=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-    fragmentShader: "varying vec2 vPoint; void main(){float d=dot(vPoint,vPoint);gl_FragColor=vec4(0.0,0.011,0.02,0.64*(1.0-smoothstep(0.06,1.0,d)));}",
-  });
-  const shadow = new Mesh(shadowGeo, shadowMaterial);
-  shadow.renderOrder = -1;
-  scene.add(shadow);
-
-  const bright = new Color(0xb5ddff);
-  const dim = new Color(0x789bbd);
-  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
-  let level = fine ? ((navigator.hardwareConcurrency || 4) >= 8 ? 0 : 1) : 2;
-  let width = 0, height = 0, ratio = 1, interval = 0, average = 16.7, sampleCount = 0;
-  let windShift = 0, windTime = 0;
-  let stage: HTMLElement | null = null;
-  let plate: HTMLElement | null = null;
-
-  function resize(w: number, h: number) {
-    if (!renderer || (w === width && h === height)) return;
-    width = Math.max(w, 1);
-    height = Math.max(h, 1);
-    const tier = tiers[level];
-    ratio = Math.min(devicePixelRatio || 1, tier.ratio, Math.sqrt(tier.pixels / (width*height)));
+  function resize(w:number,h:number){
+    if(w===width&&h===stageHeight)return;
+    width=Math.max(1,w);
+    stageHeight=Math.max(1,h);
+    height=width<768?Math.round(stageHeight*.65):stageHeight;
+    const tier=tiers[level];
+    ratio=Math.min(devicePixelRatio||1,tier.scale,Math.sqrt(tier.pixels/(width*height)));
     renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
-    camera.right = width;
-    camera.bottom = -height;
+    renderer.setSize(width,height,false);
+    camera.aspect=width/height;
     camera.updateProjectionMatrix();
-    shared.uViewport.value.set(width, height);
-    mist.uniforms.uResolution.value.set(canvas.width, canvas.height);
-    mist.uniforms.uDetail.value = tier.detail;
-    dust.uniforms.uPixelRatio.value = ratio;
-    canvas.dataset.quality = tier.name;
+    dustMat.uniforms.ratio.value=ratio;
+    reflection.visible=tier.reflection>0;
+    moon.castShadow=level<2;
+    renderer.shadowMap.needsUpdate=moon.castShadow;
+    if(reflection.visible){
+      reflection.getRenderTarget().setSize(Math.round(384*tier.reflection),Math.round(232*tier.reflection));
+      reflection.forceUpdate=true;
+    }
+    canvas.dataset.quality=tier.name;
   }
 
-  function attach(next: HTMLElement | null, w = 0, h = 0) {
-    if (next !== stage) {
+  function attach(next:HTMLElement|null,w=0,h=0){
+    if(next!==stage){
       stage?.removeAttribute("data-live");
       canvas.remove();
-      stage = next;
-      plate = stage?.querySelector<HTMLElement>(".cinematic-plate") ?? null;
+      stage=next;
       stage?.querySelector(".cinematic-layer")?.append(canvas);
-      if (stage) stage.dataset.live = "true";
-    }
-    if (stage) resize(w, h);
-    canvas.dataset.running = String(Boolean(stage));
-  }
-
-  function action(name: string, cycle: number, weight: number, normalized = false) {
-    const clip = clips.get(name);
-    if (!clip || weight <= .001) return;
-    const length = clip.getClip().duration;
-    clip.time = normalized ? unit(cycle) * length : ((cycle % length) + length) % length;
-    clip.weight = weight;
-  }
-
-  function paint(shot: Shot) {
-    if (!stage || !plate || !renderer) return;
-    const { progress: p, stage: act, wind, time, frameGap } = shot;
-    const closing = act === "return";
-    if (frameGap > 0) {
-      average += (Math.min(frameGap, 60) - average) * .027;
-      if (++sampleCount > 100 && average > 23 && level < tiers.length - 1) {
-        level++;
-        const previousWidth = width;
-        width = 0;
-        resize(previousWidth, height);
-        sampleCount = 0;
+      if(stage){
+        stage.dataset.live="true";
+        reflection.forceUpdate=true;
       }
-      interval += frameGap;
     }
-    if (interval && interval < tiers[level].interval) return;
-    interval = 0;
-
-    const narrow = width < 768;
-    const plateRatio = 16 / 9;
-    const frameHeight = narrow ? height*(closing ? .59 : .67) : height;
-    const coverWidth = Math.max(width, frameHeight*plateRatio);
-    const coverHeight = coverWidth / plateRatio;
-    const approach = through(p, .12, .83);
-    const zoom = closing ? blend(1.56, 1.25, through(p, .05, .93)) : 1 + 2.32*approach + 2.25*through(p,.76,1);
-    const iw = coverWidth*zoom, ih = coverHeight*zoom;
-    // The framing converges on the same doorway in every crop. The return
-    // takes a lower, wider position with the stone placed in the foreground.
-    const anchorX = closing ? .755 : blend(narrow ? .795 : .61, .790, approach);
-    const anchorY = closing ? .625 : blend(blend(.55,.648,approach),.542,through(p,.76,1));
-    const screenX = closing ? (narrow ? .71 : .72) : blend(narrow ? .69 : .61, narrow ? .53 : .57, approach);
-    const screenY = closing ? .60 : .55;
-    const left = Math.max(width - iw, Math.min(0, width*screenX - iw*anchorX + shot.px*5));
-    const top = Math.max(frameHeight - ih, Math.min(0, frameHeight*screenY - ih*anchorY + shot.py*3));
-    plate.style.transform = `translate3d(${left}px,${top}px,0) scale(${iw/1920})`;
-    shared.uImage.value.set(left, top, iw, ih);
-
-    const lift = closing ? 0 : (1-through(p,.62,.84));
-    const quiet = closing ? through(p,.57,1) : 0;
-    const storm = closing ? 0 : distantStorm(time) * (1-through(p,.46,.77));
-    shared.uTime.value = time;
-    shared.uPointer.value.set(shot.px, shot.py);
-    windShift = (windShift + wind * Math.min(Math.max(time-windTime,0),.065) * .023) % 100;
-    windTime = time;
-    shared.uWindShift.value = windShift;
-    shared.uWind.value = wind;
-    shared.uStorm.value = storm;
-    shared.uCalm.value = quiet;
-    shared.uImpact.value = closing ? through(p,.824,.855)*(1-through(p,.866,.966)) : 0;
-    rim.color.copy(dim).lerp(bright, .57 + .21*wind);
-    rim.intensity = 3.75 + 1.55*storm + wind*.72;
-    fill.intensity = 1.55 + .62*storm;
-
-    for (const clip of clips.values()) clip.weight = 0;
-    if (closing) {
-      const walk = ramp(p,.10,.50);
-      const kneel = ramp(p,.50,.94);
-      const stride = through(p,.10,.16) * (1-through(p,.42,.52));
-      const pose = through(p,.46,.61);
-      action("Idle",time*.29,(1-stride)*(1-pose));
-      action("Return",walk*2.35,stride*(1-pose));
-      action("Kneel",kneel,pose,true);
-      const x = left+iw*blend(.787,.713, smooth(walk));
-      const y = top+ih*blend(.706,.791,smooth(walk));
-      const scale = ih*blend(.052,.113,smooth(walk));
-      actor.position.set(x,-y,75);
-      actor.rotation.set(-.12,blend(2.84,4.82,through(walk,.59,1)),0);
-      actor.scale.setScalar(scale);
-      actor.visible = p>.07;
-      stone.visible = true;
-      // Match the stone's upper face to the blade tip from the exported end pose.
-      const endScale = ih*.113;
-      stone.position.set(left+iw*.713+planted.x*endScale,
-        -(top+ih*.791)+planted.y*endScale-ih*.048, 75+planted.z*endScale);
-      shared.uStone.value.set(stone.position.x,-stone.position.y-ih*.044);
-      stone.rotation.set(-.17,.52,0);
-      stone.scale.setScalar(ih*.12);
-    } else {
-      const drift = Math.min(time/3.7,1)*(1-through(p,.01,.20));
-      const walk = through(p,.04,.76);
-      const stride = Math.max((1-through(time,2.8,4))*drift, through(p,.06,.16)*(1-through(p,.69,.79)));
-      const hurry = stride * wind;
-      action("Idle",time*.34,(1-stride)*(1-wind));
-      action("BraceIdle",time*.68,(1-stride)*wind);
-      action("Walk",drift*1.37+walk*5.02,stride-hurry);
-      action("Brace",drift*1.12+walk*4.23,hurry);
-      const x = left+iw*(.658 + .034*drift + .132*walk);
-      const y = top+ih*(.805-.037*drift-.102*walk);
-      const scale = ih*(.098-.019*drift-.051*walk)*(.76+.24*lift);
-      actor.position.set(x,-y,75);
-      actor.rotation.set(-.12,blend(-.87,-.20,walk) + wind*.09,0);
-      actor.scale.setScalar(scale);
-      actor.visible = p < .82;
-      stone.visible = false;
-    }
-    shadow.visible = actor.visible;
-    shadow.position.set(actor.position.x+actor.scale.x*.12, actor.position.y+actor.scale.x*.017, 4);
-    shadow.scale.set(actor.scale.x*.46,actor.scale.x*.073,1);
-    mixer.update(0);
-    dustGeo.setDrawRange(0,Math.round(tiers[level].dust*(1-.56*quiet)));
-
-    renderer.setScissorTest(false);
-    renderer.clear(true, true, true);
-    // The sky and foreground haze are painted behind the moving silhouette.
-    const startX = Math.max(0, left+iw*.43);
-    const startY = Math.max(0, height-top-ih*.89);
-    renderer.setScissor(startX, startY, Math.max(0,width-startX), Math.max(0,height-startY));
-    renderer.setScissorTest(true);
-    renderer.render(shade, view);
-    renderer.setScissorTest(false);
-    renderer.clearDepth();
-    renderer.render(scene, camera);
+    if(stage)resize(w,h);
+    canvas.dataset.running=String(Boolean(stage));
   }
 
-  return {
-    attach, paint,
-    dispose() {
-      attach(null);
-      canvas.removeEventListener("webglcontextlost", onContextLost);
-      mixer.stopAllAction();
-      mixer.uncacheRoot(actor);
-      disposeAssets();
-      [mistGeo, dustGeo, shadowGeo, mist, dust, shadowMaterial].forEach((item) => item.dispose());
-      renderer.dispose();
-      renderer.forceContextLoss();
-    },
-  };
+  function portalHit(x:number,y:number){
+    if(!stage||stage.dataset.shot!=="arrival"||camera.position.z<doorway.z)return false;
+    const rect=canvas.getBoundingClientRect();
+    if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return false;
+    pointer.set(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height);
+    ray.setFromCamera(pointer,camera);
+    return !!ray.ray.intersectPlane(portalPlane,hit)&&Math.abs(hit.x-doorway.x)<doorway.halfWidth&&hit.y>0&&hit.y<doorway.height;
+  }
+
+  function paint({stage:shot,progress:p,time,wind,px,py,frameGap}:Shot){
+    if(!stage)return;
+    elapsed+=frameGap;
+    avg+=(Math.min(frameGap,60)-avg)*.027;
+    if(++samples>95&&avg>24&&level<2){
+      level++;samples=0;
+      const w=width;
+      width=0;
+      resize(w,stageHeight);
+    }
+    if(elapsed<tiers[level].interval-.6)return;
+    elapsed=0;
+    draw++;
+    const closing=shot==="return", narrow=width<768;
+    const dolly=closing?through(p,.02,.96):p;
+    const shotCamera=closing?returnCamera:arrivalCamera;
+    const shotLook=closing?returnLook:arrivalLook;
+    shotCamera.getPoint(dolly,camera.position);
+    shotLook.getPoint(dolly,target);
+    if(narrow){
+      const weight=closing?1:1-through(p,.48,.91);
+      camera.position.x+=.57*weight;
+      target.x+=(closing?1.5:2.38)*weight;
+      target.y-=.20*weight;
+    }
+    camera.position.x+=px*(closing?.035:.092);
+    camera.position.y+=py*.045;
+    camera.fov=narrow?54:39;
+    camera.updateProjectionMatrix();
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+
+    for(const clip of clips.values())clip.weight=0;
+    if(closing){
+      const travel=through(p,.08,.53), stride=through(p,.09,.19)*(1-through(p,.46,.56));
+      const finishing=through(p,.50,.64), settle=through(p,.94,1);
+      const insideKneel=ramp(p,.53,.79)*.79;
+      play("Return",travel*7.1,stride*(1-finishing));
+      play("Stop",ramp(p,.44,.56),through(p,.43,.47)*(1-through(p,.53,.57))*(1-finishing)*.45,true);
+      play("Idle",time*.3,(1-stride)*(1-finishing));
+      const placing=through(p,.775,.825);
+      play("Kneel",insideKneel,finishing*(1-placing),true);
+      play("Place",ramp(p,.80,.947),finishing*placing*(1-settle),true);
+      play("Rest",time*.24,finishing*placing*settle);
+      actor.position.set(blend(doorway.x,finaleX,travel),0,blend(-7.58,finaleZ,travel));
+      actor.rotation.y=blend(2.85,4.853,through(p,.38,.56));
+      actor.visible=p>.035;
+    }else{
+      const walk=through(p,.025,.865);
+      const drift=Math.min(time/4.6,1)*(1-through(p,.015,.19));
+      const stride=Math.max(through(p,.02,.13)*(1-through(p,.84,.91)),through(time,0,.7)*(1-through(time,3.7,4.65))*drift);
+      const locomotion=drift*1.19+walk*13.08;
+      const crossing=through(p,.65,.81);
+      const approach=through(p,.22,.36)*(1-crossing);
+      play("Idle",time*.32,(1-stride)*(1-wind));
+      play("BraceIdle",time*.58,(1-stride)*wind);
+      play("Brace",locomotion,stride*wind);
+      play("Walk",locomotion,stride*(1-wind)*(1-approach-crossing));
+      play("Approach",locomotion,stride*(1-wind)*approach);
+      play("Cross",locomotion,stride*(1-wind)*crossing);
+      actor.position.set(blend(.47,doorway.x,through(p,.09,.78))+.17*drift,0,blend(3.47,-7.78,walk)-.84*drift);
+      actor.rotation.y=blend(-.21,-.025,walk)+wind*.075;
+      actor.visible=p<.98;
+    }
+    actor.position.y=Math.max(-.038,groundAt(actor.position.x,actor.position.z))+.012;
+    actor.scale.setScalar(1);
+    stone.visible=closing;
+    stoneShadow.visible=closing;
+    shadow.visible=actor.visible;
+    shadow.position.copy(actor.position);
+    shadow.position.y=groundAt(actor.position.x,actor.position.z)+.024;
+    shadow.scale.set(closing?1.02:.88,closing?.69:.54,1);
+    mixer.update(0);
+
+    const ion=closing?0:through(p,.73,.955);
+    const storm=closing?0:distantStorm(time)*(1-through(p,.63,.87));
+    const strike=closing?through(p,.83,.866)*(1-through(p,.87,.955)):0;
+    light(time,wind,storm,ion,closing,strike);
+    renderer.toneMappingExposure=1.13+ion*.36;
+    dustMat.uniforms.clock.value=time;
+    dustMat.uniforms.wind.value=wind;
+    dustMat.uniforms.quiet.value=closing?through(p,.51,.91):0;
+    dustMat.uniforms.strike.value=strike;
+    texturelessDust.setDrawRange(0,tiers[level].particles);
+    lightPoint.set(doorway.x,doorway.height*.53,doorway.z).project(camera);
+    stage.style.setProperty("--threshold-x",`${blend(unit((lightPoint.x+1)/2),.53,through(p,.90,.98))*100}%`);
+    stage.style.setProperty("--threshold-y",`${blend(unit((1-lightPoint.y)/2),.50,through(p,.90,.98))*height/stageHeight*100}%`);
+    if(moon.castShadow&&draw%3===1)renderer.shadowMap.needsUpdate=true;
+    renderer.info.reset();
+    renderer.render(scene,camera);
+    if(draw%30===1){
+      canvas.dataset.drawCalls=String(renderer.info.render.calls);
+      canvas.dataset.triangles=String(renderer.info.render.triangles);
+    }
+  }
+
+  return {attach,paint,portalHit,dispose(){
+    attach(null);
+    canvas.removeEventListener("webglcontextlost",contextLoss);
+    mixer.stopAllAction();
+    mixer.uncacheRoot(actor);
+    disposeScene();
+    moon.shadow.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }};
 }
 
-function distantStorm(time: number) {
-  // One dissipating cloud-light pulse per irregular cycle. It stays far below
-  // a white frame and never repeats rapidly.
-  const cycle = Math.floor(time/13);
-  const elapsed = time - cycle*13 - (5.4 + (Math.sin(cycle*4.1)+1)*1.9);
-  return elapsed < 0 ? 0 : through(elapsed,0,.19)*(1-through(elapsed,.21,1.14));
+function distantStorm(time:number){
+  const cycle=Math.floor(time/16.3);
+  const age=time-cycle*16.3-(7.3+(Math.sin(cycle*4.1)+1)*2.02);
+  return through(age,0,.19)*(1-through(age,.23,1.22))*.69;
 }

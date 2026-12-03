@@ -1,3 +1,4 @@
+import { Signature } from "./monogram";
 import Link from "next/link";
 import { techIndex } from "@/lib/technology";
 import { ArrowRight } from "lucide-react";
@@ -25,7 +26,9 @@ export function EditorialSections() {
           <div className="about-copy">
             <p>I’m Krishnendu Adak (Kisu), a B.Tech Computer Science and Engineering student at Adamas University in Barasat. I publish work as Kyzenn.</p>
             <p>I build software, developer tools, and practical prototypes while exploring AI/ML, cloud computing, and distributed systems. I also work with motion design, visual design, and video editing.</p>
+            <p>I learn best by building things I can put in someone’s hands and improve after watching them use it.</p>
             <p className="tech">Ghatal, West Bengal, India</p>
+            <Signature />
           </div>
         </div>
       </section>

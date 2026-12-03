@@ -52,13 +52,7 @@ function parseDay(date: string) {
 }
 
 function dayLabel(date: string) {
-  const value = parseDay(date);
-  const weekday = value.toLocaleDateString("en-US", {
-    weekday: "short",
-    timeZone: "UTC",
-  });
-  const day = String(value.getUTCDate()).padStart(2, "0");
-  return `${weekday} ${day}, ${value.getUTCFullYear()}`;
+  return parseDay(date).toLocaleDateString("en-US", { dateStyle: "full", timeZone: "UTC" });
 }
 
 function computeStats(days: ContributionDay[]) {
@@ -112,17 +106,6 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
 
   const [focusIndex, setFocusIndex] = useState(() =>
     Math.max(0, days.length - 1)
-  );
-
-  const firstWeekday = days.length ? parseDay(days[0].date).getUTCDay() : 0;
-
-  const weekdayLabels = useMemo(
-    () =>
-      WEEKDAYS.map(({ weekday, label }) => ({
-        label,
-        row: ((weekday - firstWeekday + DAYS_PER_WEEK) % DAYS_PER_WEEK) + 1,
-      })),
-    [firstWeekday]
   );
 
   const monthLabels = useMemo(() => {
@@ -210,7 +193,9 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
       return;
     }
 
-    const row = focusIndex % DAYS_PER_WEEK;
+    const day = days[focusIndex];
+    if (!day) return;
+    const row = parseDay(day.date).getUTCDay();
     let target: number | null = null;
 
     if (key === "ArrowLeft") {
@@ -270,28 +255,13 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
   ];
 
   return (
-    <section className="relative w-full py-24 sm:py-32 scroll-mt-[72px]">
-      <div className="mx-auto w-full max-w-[1680px] px-5 md:px-10 lg:px-16">
-        <span className="font-mono text-[13px] uppercase tracking-widest text-accent">
-          {githubSection.eyebrow}
-        </span>
-
-        <div className="mt-4 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
-          <h2
-            style={{ fontWeight: 800, letterSpacing: "-0.04em" }}
-            className="font-display text-ink text-[length:var(--text-h2)] [text-wrap:balance]"
-          >
-            {githubSection.heading}
-          </h2>
-          <a
-            href={githubSection.profileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 text-base text-ink transition-colors [@media(hover:hover)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4"
-          >
-            View on GitHub
-            <span aria-hidden="true">↗</span>
-          </a>
+    <section className="relative w-full" aria-label="Contribution calendar">
+      <div className="w-full">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-dim">{activity.totalContributions} contributions in the displayed period
+            {activity.fetchedAt && <> · Updated {new Date(activity.fetchedAt).toLocaleDateString("en-GB", {dateStyle:"medium",timeZone:"UTC"})}</>}
+          </p>
+          <a className="text-link" href={githubSection.profileUrl}>View GitHub profile <span aria-hidden="true">↗</span></a>
         </div>
 
         <div ref={wrapperRef} className="relative mt-12 flex gap-2">
@@ -299,11 +269,11 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
             aria-hidden="true"
             className="mt-8 hidden shrink-0 sm:grid sm:grid-rows-7"
           >
-            {weekdayLabels.map(({ label, row }) => (
+            {WEEKDAYS.map(({ label, weekday }) => (
               <span
                 key={label}
                 className="text-sm text-ink-dim"
-                style={{ gridRow: row }}
+                style={{ gridRow: weekday + 1 }}
               >
                 {label}
               </span>
@@ -354,7 +324,7 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
                   aria-label={`${cell.day.contributionCount} contributions on ${dayLabel(
                     cell.day.date
                   )}`}
-                  style={{ "--i": cell.weekIndex } as React.CSSProperties}
+                  style={{ gridColumn: cell.weekIndex + 1, gridRow: parseDay(cell.day.date).getUTCDay() + 1, "--i": cell.weekIndex } as React.CSSProperties}
                   className={cn(
                     "github-cell aspect-square rounded-[3px]",
                     LEVEL_CLASS[LEVEL_BY_NAME[cell.day.contributionLevel] ?? 0]

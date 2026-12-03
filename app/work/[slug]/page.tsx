@@ -6,7 +6,7 @@ import { projects } from "@/lib/data";
 import { caseStudies } from "@/lib/case-studies";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { ProjectLinks, ProjectMedia } from "@/components/work";
+import { ProjectLinks, ProjectMedia } from "@/components/project-media";
 
 type Props = { params: Promise<{ slug: string }> };
 

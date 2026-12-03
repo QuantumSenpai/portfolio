@@ -273,12 +273,17 @@ export interface Project {
   tags: string[];
   featured: boolean;
   status?: string;
+  discipline?: string;
   image?: string;
+  imageAlt?: string;
+  distribution?: { label: string; url: string }[];
   liveUrl?: string;
   repoUrl?: string;
   caseStudyHref?: string;
   category?: ProjectCategory;
 }
+
+export const exhibitionOrder = ["kamui-cloud", "fraudlens", "bodhini", "ocquota", "pagesift", "orbit", "origintrace"] as const;
 
 export const projects: Project[] = [
   {
@@ -287,6 +292,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Open-source infrastructure project",
     status: "Early development",
+    discipline: "Distributed infrastructure",
     description: "A private cloud that pools the computers a small team already owns for shared storage, compute, model training and serving.",
     tags: ["Rust", "Go", "Python"],
     featured: true,
@@ -298,11 +304,71 @@ export const projects: Project[] = [
     year: "2026",
     role: "Personal workspace",
     status: "Under construction",
+    discipline: "Personal workspace",
+    image: "/work/orbit.webp",
+    imageAlt: "Orbit’s Today view with demo priorities and the Earth centerpiece",
     description: "A space-inspired workspace for priorities, projects, ideas, reference material, and tailored LaTeX résumés.",
     tags: ["Next.js", "TypeScript", "Three.js"],
     featured: true,
     liveUrl: "https://getorbitdesk.vercel.app",
     repoUrl: "https://github.com/QuantumSenpai/orbit",
+  },
+  {
+    slug: "bodhini",
+    title: "Bodhini",
+    year: "2026",
+    role: "Team lead · OCR, extraction and integration",
+    status: "Android hackathon prototype",
+    discipline: "Mobile · On-device OCR",
+    description: "An Android document wallet that reads scans on-device, lets users check and correct extracted fields, and prepares values for reuse in forms.",
+    tags: ["React Native", "Expo", "Google ML Kit"],
+    featured: true,
+    repoUrl: "https://github.com/QuantumSenpai/Bodhini",
+  },
+  {
+    slug: "ocquota",
+    title: "OCQuota",
+    year: "2026",
+    role: "Developer tooling",
+    status: "Released",
+    discipline: "Terminal tooling",
+    description: "A themed companion for OpenCode and Codex that shows provider allowance separately from recorded local usage, with configurable ambient motion.",
+    tags: ["TypeScript", "Bun", "OpenTUI"],
+    featured: true,
+    image: "/work/ocquota.webp",
+    imageAlt: "OCQuota’s terminal theme preview with a Sakura palette and fixture usage values",
+    repoUrl: "https://github.com/QuantumSenpai/ocquota",
+    distribution: [
+      { label: "Releases", url: "https://github.com/QuantumSenpai/ocquota/releases/latest" },
+      { label: "npm", url: "https://www.npmjs.com/package/@kyzenn.raw/ocquota" },
+    ],
+  },
+  {
+    slug: "pagesift",
+    title: "PageSift",
+    year: "2026",
+    role: "Browser tooling",
+    status: "Source distribution",
+    discipline: "Browser extension",
+    description: "A Manifest V3 browser overlay for inspecting pages and extracting content. Local tools work without an account, with optional bring-your-own-key AI.",
+    tags: ["TypeScript", "Manifest V3", "Fastify"],
+    featured: true,
+    image: "/work/pagesift.webp",
+    imageAlt: "PageSift’s actual browser overlay in dark mode with its inspection tools",
+    repoUrl: "https://github.com/QuantumSenpai/pagesift",
+    distribution: [{ label: "Build instructions", url: "https://github.com/QuantumSenpai/pagesift#build-locally-alternative" }],
+  },
+  {
+    slug: "origintrace",
+    title: "OriginTrace",
+    year: "2026",
+    role: "Team Orbit · MLH Hack Days",
+    status: "Shortlisting prototype",
+    discipline: "Image comparison",
+    description: "An image comparison prototype that generates edited variants and can explain visible differences between two uploads in plain language.",
+    tags: ["Python", "Cloudinary", "Gemini"],
+    featured: true,
+    repoUrl: "https://github.com/QuantumSenpai/origintrace",
   },
   {
     slug: "alzheimers-mri-classifier",
@@ -321,12 +387,14 @@ export const projects: Project[] = [
   {
     slug: "fraudlens",
     title: "FraudLens",
-    status: "Hosted demo",
+    status: "Controlled demo",
+    discipline: "Applied machine learning",
+    imageAlt: "FraudLens reviewer dashboard showing transaction decision counts and review health",
     image: "/work/fraudlens.webp",
     year: "2026",
     role: "Solo project · ML + backend",
     description:
-      "Hybrid ML + rule-based fraud detection that scores transactions in real time, with SHAP explainability and a live transaction simulation. Trained on 280K+ real-world transactions.",
+      "A controlled fraud decision gateway that combines rules and model scoring into ALLOW, REVIEW, or BLOCK decisions. Eligible flows can continue to Razorpay Checkout in test mode.",
     tags: ["Python", "XGBoost", "FastAPI"],
     featured: true,
     repoUrl: "https://github.com/QuantumSenpai/fraudlens",
@@ -367,7 +435,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Developer (fork of claude-counter)",
     description:
-      "Unofficial browser extension for claude.ai that shows conversation token count, a prompt-cache timer, and session and weekly usage bars.",
+      "Unofficial browser extension for claude.ai that shows session and weekly limits. Context size and prompt-cache timers can be enabled in settings.",
     tags: ["JavaScript", "Browser extension"],
     featured: true,
     repoUrl: "https://github.com/QuantumSenpai/usage-meter-for-claude",
@@ -376,14 +444,37 @@ export const projects: Project[] = [
   {
     slug: "ern-expiry-rescue-network",
     title: "ERN — Expiry Rescue Network",
-    status: "Source available",
+    status: "Platform prototype",
     year: "2026",
     role: "Developer",
     description:
       "Platform connecting supermarkets, pharmacies and shops with buyers, NGOs and orphanages to sell near-expiry food, medicines and essentials at low prices.",
-    tags: ["TypeScript"],
+    tags: ["PHP", "MySQL", "Cloudinary"],
     featured: true,
     repoUrl: "https://github.com/QuantumSenpai/ERN---Expiry-Rescue-Network",
+  },
+  {
+    slug: "outline-studio",
+    title: "Outline Studio",
+    year: "2026",
+    role: "Document tooling",
+    status: "Implemented application",
+    description: "Local-first document orchestration with provider selection, approved outlines, document review, and coordinated exports.",
+    tags: ["TypeScript", "IndexedDB"],
+    featured: false,
+    repoUrl: "https://github.com/QuantumSenpai/outline-studio",
+  },
+  {
+    slug: "nivoryn",
+    title: "Nivoryn",
+    year: "2026",
+    role: "Android tooling",
+    status: "Early access",
+    description: "An offline Android assistant that helps examine suspicious messages, links, and payment requests and explains the evidence behind its warnings.",
+    tags: ["Kotlin", "Jetpack Compose"],
+    featured: false,
+    repoUrl: "https://github.com/QuantumSenpai/nivoryn",
+    distribution: [{ label: "Android download", url: "https://nivoryn.vercel.app/#download" }],
   },
   {
     slug: "sakura-timer",

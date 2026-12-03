@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { techIndex } from "@/lib/technology";
 import { ArrowRight } from "lucide-react";
 import { aboutSection, experiences, projects } from "@/lib/data";
 
@@ -22,8 +23,8 @@ export function EditorialSections() {
             <h2 id="about-title">Curious by nature.<br /><span>An engineer by practice.</span></h2>
           </div>
           <div className="about-copy">
-            <p>I’m Krishnendu Adak, a Computer Science and Engineering student at Adamas University.</p>
-            <p>I’m interested in how software works beneath the interface, from applied AI and cybersecurity to cloud computing and distributed systems. My work in video editing also shapes how I think about pacing, clarity, and what people notice first.</p>
+            <p>I’m Krishnendu Adak (Kisu), a B.Tech Computer Science and Engineering student at Adamas University in Barasat. I publish work as Kyzenn.</p>
+            <p>I build software, developer tools, and practical prototypes while exploring AI/ML, cloud computing, and distributed systems. I also work with motion design, visual design, and video editing.</p>
             <p className="tech">Ghatal, West Bengal, India</p>
           </div>
         </div>
@@ -32,10 +33,23 @@ export function EditorialSections() {
         <div><p className="eyebrow">03 / Expertise</p><h2 id="expertise-title">Engineering<br />expertise</h2></div>
         <ol className="expertise-list" id="skills">
           {expertise.map(([title, description], index) => (
-            <li key={title}><span className="tech">{String(index + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{description}</p></div></li>
+            <li key={title}><span className="tech">{String(index + 1).padStart(2, "0")}</span><details><summary>{title}</summary><p>{description}</p></details></li>
           ))}
         </ol>
       </section>
+      <div className="shell technology-index" id="technology-index">
+        <details>
+          <summary>Complete technology index</summary>
+          <div className="technology-index-grid">
+            {techIndex.map(({ name, groups }) => (
+              <section key={name}>
+                <h3>{name}</h3>
+                <dl>{groups.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items}</dd></div>)}</dl>
+              </section>
+            ))}
+          </div>
+        </details>
+      </div>
       <section id="experience" tabIndex={-1} className="section journey-panel" aria-labelledby="journey-title">
         <div className="shell editorial-split">
           <div><p className="eyebrow">04 / Journey</p><h2 id="journey-title">Experience<br />&amp; education</h2></div>

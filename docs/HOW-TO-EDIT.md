@@ -1,6 +1,6 @@
 # How to edit this site
 
-Most content lives in `lib/data.ts`. The three exhibition positions are set in `components/work.tsx`. See the project ordering notes below.
+Most content lives in `lib/data.ts`. The exhibition order is set in `lib/data.ts`. See the project ordering notes below.
 
 Copy a template below, fill it in, and paste it into the matching array.
 Fields marked OPTIONAL can be left out completely.
@@ -42,8 +42,7 @@ path or a remote URL from a host allowed in `next.config.ts`.
 
 ### Exhibition and case studies
 
-`exhibitionOrder` in `components/work.tsx` lists the project slugs that get large
-media layouts. Other featured projects appear in the archive. Each featured
+`exhibitionOrder` in `lib/data.ts` lists the project slugs in the stacked gallery. Other featured projects appear in the archive. Each featured
 project gets a route at `/work/<slug>`. Add sourced engineering details to
 `lib/case-studies.ts`; projects without those details render a short project
 record. The principal case studies and journal use verified status labels.
@@ -146,9 +145,12 @@ puts the entry in the horizontal 9:16 rail, `kind: "video"` in the 16:9 grid.
   links, experience, education, video entries, and privacy copy.
 - `components/editorial.tsx` holds the About copy, expertise descriptions, and
   current journal focus.
+- `lib/technology.ts` holds the marquee selection and full technology index.
 - `components/nav.tsx` and `components/footer.tsx` define navigation.
 - `components/hero-scene.tsx` renders the static poster. Its optional children
-  mount in a decorative overlay sized to the scene.
+  mount in a decorative overlay sized to the scene. `PortalMotion` manages the
+  lazy WebGL renderer, quality tiers, and pause control. Crop-relative shader
+  coordinates live in `lib/portal-shaders.ts`.
 - `app/resume/page.tsx` renders a print-friendly résumé from the existing
   education and experience data.
 

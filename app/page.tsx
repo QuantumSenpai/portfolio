@@ -8,7 +8,6 @@ import { EditorialSections } from "@/components/editorial";
 import { GitHubActivity } from "@/components/github-activity";
 import { Reel } from "@/components/reel";
 import { Contact } from "@/components/contact";
-import { CinematicStory } from "@/components/cinematic-story";
 import { RecoveredWork } from "@/components/recovered-work";
 import { PersonalArchive } from "@/components/personal-archive";
 import { Footer } from "@/components/footer";
@@ -22,7 +21,7 @@ async function Activity() {
 
 export default function Home() {
   return (
-    <CinematicStory>
+    <>
       <Nav home />
       <main id="main" tabIndex={-1}>
         <Hero />
@@ -30,7 +29,7 @@ export default function Home() {
         <EditorialSections />
         <RecoveredWork />
         <section className="shell section contributions-panel" id="github" aria-labelledby="contributions-title">
-          <p className="eyebrow">Open-source activity</p><h2 id="contributions-title">On GitHub.</h2>
+          <p className="eyebrow">Open-source activity</p><h2 id="contributions-title">A year on GitHub.</h2>
           <Suspense fallback={<p>Loading contribution data…</p>}><Activity /></Suspense>
         </section>
         <PersonalArchive />
@@ -38,6 +37,6 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-    </CinematicStory>
+    </>
   );
 }

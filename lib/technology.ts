@@ -1,11 +1,11 @@
 // Profile README for listed skills and exploration. Project documentation and
 // implementation establish usage, rather than a dependency alone.
 export const marqueeTools = [
-  ["TypeScript", "typescript"], ["React", "react"], ["Next.js", "nextdotjs"],
-  ["Python", "python"], ["FastAPI", "fastapi"], ["Rust", "rust"], ["Go", "go"],
-  ["PostgreSQL", "postgresql"], ["Docker", "docker"], ["Expo", "expo"],
-  ["Bun", "bun"], ["Three.js", "threedotjs"], ["GitHub", "github"],
-  ["Vercel", "vercel"], ["Supabase", "supabase"],
+  ["Python", "python"], ["JavaScript", "javascript"], ["TypeScript", "typescript"],
+  ["C", "c"], ["C++", "cplusplus"], ["Java", "java"],
+  ["React", "react"], ["Next.js", "nextdotjs"], ["Node.js", "nodedotjs"],
+  ["Docker", "docker"], ["PostgreSQL", "postgresql"], ["SQLite", "sqlite"], ["Supabase", "supabase"],
+  ["Git", "git"], ["Linux", "linux"], ["Rust", "rust"], ["Go", "go"], ["FastAPI", "fastapi"],
 ] as const;
 
 export const techIndex = [

@@ -3,14 +3,14 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { MediaViewer } from "./media-viewer";
 
-export function PersonalArchive(){
+export function PersonalArchive() {
   return (
     <div className="personal-archive">
       <section id="achievements" className="section archive-achievements" aria-labelledby="achievement-title">
         <div className="shell achievement-layout">
           <div>
             <p className="eyebrow">Achievements</p>
-            <h2 id="achievement-title">Milestones that matter.</h2>
+            <h2 id="achievement-title">A milestone worth keeping.</h2>
             <article className="achievement-entry">
               <p className="tech">Hacktoberfest × AKI Hacks · 2026</p>
               <h3>Best Use of Gemma 4</h3>
@@ -18,9 +18,9 @@ export function PersonalArchive(){
               <div className="actions"><Link href="/work/bodhini" className="text-link">Bodhini <ArrowUpRight size={15}/></Link><a className="text-link" href="https://in.linkedin.com/in/aska-biswas-227464430">Award announcement <ArrowUpRight size={15}/></a></div>
             </article>
           </div>
-          <figure className="artifact-detail">
-            <Image src="/cinematic/signature-blade.webp" alt="The Threshold katana with a charcoal-wrapped grip and brushed silver blade" width={960} height={960} sizes="(max-width:767px) 85vw, 42vw"/>
-            <figcaption className="tech">The Threshold blade</figcaption>
+          <figure className="award-print">
+            <Image src="/journey/nexbyte-award.webp" alt="Team NexByte accepting its award at Hacktoberfest × AKI Hacks" width={1220} height={806} sizes="(max-width:760px) 88vw, 40vw" />
+            <figcaption className="tech">Team NexByte · Kolkata</figcaption>
           </figure>
         </div>
       </section>
@@ -34,9 +34,8 @@ export function PersonalArchive(){
         <div className="section-head"><div><p className="eyebrow">Memories</p><h2 id="memories-title">The people behind the build.</h2></div><p className="tech">Kolkata · 2026</p></div>
         <div className="memory-photos">
           <MediaViewer src="/journey/nexbyte-team.webp" width={1360} height={741} alt="Three Team NexByte members with the Hacktoberfest trophy" caption="Team NexByte after Hacktoberfest × AKI Hacks."/>
-          <MediaViewer src="/journey/nexbyte-award.webp" width={1220} height={806} alt="Team NexByte receiving the Hacktoberfest trophy" caption="Receiving the trophy at Hacktoberfest × AKI Hacks, Kolkata."/>
+          <MediaViewer src="/journey/nexbyte-award.webp" width={1220} height={806} alt="Team NexByte receiving the Hacktoberfest trophy" caption="On stage with the team in Kolkata."/>
         </div>
-        <div className="memory-identity" aria-hidden="true"><Image src="/cinematic/signature-blade.webp" alt="" width={960} height={960}/></div>
       </section>
     </div>
   );

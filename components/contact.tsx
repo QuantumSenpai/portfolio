@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { HeroScene } from "./hero-scene";
+import { StudioLandscape } from "./studio-landscape";
 import { ArrowUpRight } from "lucide-react";
 import { contactForm, email, socials } from "@/lib/data";
 
@@ -186,13 +186,12 @@ export function Contact() {
   const disabled = status === "sending" || !ready || cooldownUntil > 0;
 
   return (
-    <section id="contact" className="contact-panel cinematic-contact" tabIndex={-1} aria-labelledby="contact-title">
-      <div className="cinematic-stage cinematic-return" data-shot="return">
-        <HeroScene poster="/cinematic/threshold-return.webp" priority={false} />
-        <div className="shell cinematic-return-copy">
-          <p className="eyebrow">06 / Contact</p>
-          <h2 id="contact-title">Leave a mark.</h2>
-          <p className="contact-invitation">Let’s build something meaningful.</p>
+    <section id="contact" className="contact-panel" tabIndex={-1} aria-labelledby="contact-title">
+      <div className="shell contact-intro">
+        <div className="contact-copy">
+          <p className="eyebrow">Correspondence</p>
+          <h2 id="contact-title">Let’s talk.</h2>
+          <p className="contact-invitation">Have something in mind? I’d love to hear about it.</p>
           <div className="actions contact-actions">
             <a className="button primary" href={`mailto:${email}`}>Email me <ArrowUpRight /></a>
             <button className="button secondary" onClick={handleCopy} type="button" aria-live="polite">{copied ? "Copied" : "Copy email"}</button>
@@ -203,6 +202,7 @@ export function Contact() {
             {socials.filter(({ label }) => label !== "Instagram").map(({ label, url }) => <a className="text-link" key={url} href={url}>{label} <ArrowUpRight /></a>)}
           </div>
         </div>
+        <StudioLandscape closing />
       </div>
       <div className="shell contact-form-area">
         <h3>Send a message</h3>

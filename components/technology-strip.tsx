@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { useCinematicPaused } from "./cinematic-story";
+import { useMotionPaused } from "./motion-settings";
 import { marqueeTools } from "@/lib/technology";
 
 export function TechnologyStrip() {
-  const cinematicPaused = useCinematicPaused();
+  const motionPaused = useMotionPaused();
   const strip = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -29,16 +29,16 @@ export function TechnologyStrip() {
   }, []);
 
   return (
-    <section ref={strip} className="technology-strip" aria-labelledby="technology-title" data-running={visible && !paused && !cinematicPaused}>
+    <section ref={strip} className="technology-strip" aria-labelledby="technology-title" data-running={visible && !paused && !motionPaused}>
       <div className="shell technology-heading">
         <h2 id="technology-title" className="eyebrow">Tools of the trade</h2>
         <div className="technology-actions">
           <a className="text-link" href="#technology-index">Technology index</a>
-          <button type="button" className="button secondary motion-button" onClick={() => setPaused(!paused)}
+          <button type="button" className="button secondary motion-button" disabled={motionPaused} onClick={() => setPaused(!paused)}
             aria-label={paused ? "Play technology marquee" : "Pause technology marquee"}>{paused ? <Play /> : <Pause />}</button>
         </div>
       </div>
-      <div className="technology-viewport">
+      <div className="technology-viewport" tabIndex={0} role="region" aria-label="Technology names and logos">
         <div className="technology-track">
           {[false, true].map((duplicate) => (
             <ul key={String(duplicate)} className="technology-group" aria-hidden={duplicate || undefined}>

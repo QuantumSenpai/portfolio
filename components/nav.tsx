@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MotionPreferences } from "./cinematic-story";
+import { MotionPreferences } from "./motion-settings";
 import { Monogram } from "./monogram";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
@@ -15,6 +15,7 @@ export function Nav({ home = false }: { home?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
+  const [drawName, setDrawName] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -30,7 +31,16 @@ export function Nav({ home = false }: { home?: boolean }) {
   }, [home]);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 900px)");
+    if (!home) return;
+    try {
+      if (sessionStorage.getItem("kyzenn:studio-name")) return;
+      sessionStorage.setItem("kyzenn:studio-name", "1");
+      setDrawName(true);
+    } catch {}
+  }, [home]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 881px)");
     function closeOnDesktop() {
       if (desktop.matches) setOpen(false);
     }
@@ -39,7 +49,7 @@ export function Nav({ home = false }: { home?: boolean }) {
   }, []);
 
   return (
-    <header className="site-header" data-solid={!home || scrolled || open}
+    <header className="site-header" data-ink-reveal={drawName || undefined} data-solid={!home || scrolled || open}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           setOpen(false);
@@ -48,8 +58,8 @@ export function Nav({ home = false }: { home?: boolean }) {
       }}>
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="shell nav-inner">
-        <Link className="identity" href={home ? "#top" : "/"} onClick={() => setOpen(false)}>
-          <Monogram /><span>Krishnendu Adak</span>
+        <Link className="identity" aria-label="Krishnendu Adak, home" href={home ? "#top" : "/"} onClick={() => setOpen(false)}>
+          <Monogram />
         </Link>
         <button ref={toggle} className="nav-toggle button secondary" type="button"
           aria-expanded={open} aria-controls="site-nav" aria-label={open ? "Close navigation" : "Open navigation"}

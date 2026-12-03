@@ -1,29 +1,27 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { githubSection, heroCopy } from "@/lib/data";
 import { TechnologyStrip } from "./technology-strip";
-import { HeroScene } from "./hero-scene";
+import { StudioLandscape } from "./studio-landscape";
 
 export function Hero() {
   return (
     <>
-      <div className="cinematic-runway" id="top">
-      <section data-shot="arrival" className="hero cinematic-stage" aria-labelledby="hero-title">
-        <HeroScene />
-        <div className="shell hero-content">
-          <p className="eyebrow">Through the Threshold</p>
-          <h1 id="hero-title"><span className="hero-line"><span>{heroCopy.headline.first}</span></span><span className="hero-line"><span>{heroCopy.headline.second}</span></span></h1>
+      <section id="top" className="shell hero" aria-labelledby="hero-title">
+        <div className="hero-content">
+          <p className="eyebrow hero-intro"><span aria-hidden="true" /> Hi, I’m Krishnendu Adak</p>
+          <h1 id="hero-title">{heroCopy.headline.first}<br />{heroCopy.headline.second}</h1>
           <p className="hero-summary">{heroCopy.subcopy}</p>
-          <div className="actions">
+          <div className="actions hero-actions">
             <a className="button primary" href="#work">Explore my work <ArrowDown /></a>
             <a className="button secondary" href={githubSection.profileUrl}>GitHub <ArrowUpRight /></a>
           </div>
+          <a href="#work" className="hero-annotation" aria-label="Browse my project collection">
+            <svg viewBox="0 0 73 46" width="65" height="41" aria-hidden="true"><path d="M68 4C47 1 19 7 12 33m-7-9 7 11 13-9" /></svg>
+            <span>made with curiosity</span>
+          </a>
         </div>
-        <div className="shell story-entry-actions">
-          <a className="text-link cinematic-skip" href="#world-beyond">Skip cinematic experience <ArrowDown /></a>
-        </div>
+        <StudioLandscape />
       </section>
-      </div>
-      <div id="world-beyond" tabIndex={-1} />
       <TechnologyStrip />
     </>
   );

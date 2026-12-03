@@ -1,58 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Box, Cpu, Database, Network, Server } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ProjectPreview } from "./project-preview";
 import type { Project } from "@/lib/data";
 
 export function ProjectMedia({ project }: { project: Project }) {
-  if (project.image) {
-    return (
-      <figure className="work-media screenshot">
-        <Image src={project.image} alt={project.imageAlt ?? `${project.title} product interface`} fill sizes="(max-width: 767px) 92vw, 60vw" />
-        {project.preview && <ProjectPreview preview={project.preview} />}
-        <figcaption>{project.preview ? project.preview.label : project.slug === "ocquota" ? "Terminal preview · fixture data" : project.slug === "orbit" ? "Workspace screenshot · demo data" : "Product screenshot"}</figcaption>
-      </figure>
-    );
-  }
-  if (project.slug === "kamui-cloud") {
-    return (
-      <figure className="work-media kamui-art">
-        <div className="kamui-grid" role="img" aria-label="A coordinator connects the Store, Run, Train and Infer services.">
-          <div className="diagram-center"><Network /><span>Coordinator</span></div>
-          <div className="diagram-branches">
-            <span><Database />Store</span><span><Box />Run</span>
-            <span><Cpu />Train</span><span><Server />Infer</span>
-          </div>
-        </div>
-        <figcaption>Conceptual architecture</figcaption>
-      </figure>
-    );
-  }
-  if (project.slug === "bodhini") {
-    return (
-      <figure className="work-media bodhini-art">
-        <div className="bodhini-phone" role="img" aria-label="Concept artwork showing Bodhini’s scan, review and save workflow with no identifying data.">
-          <Image src="/work/bodhini-mark.webp" width={27} height={27} alt="" />
-          <span>Scan &amp; review</span>
-          <div className="bodhini-scan"><i /><i /><i /></div>
-          <span className="bodhini-save">Review extracted fields</span>
-        </div>
-        <figcaption>Concept preview</figcaption>
-      </figure>
-    );
-  }
-  if (project.slug === "origintrace") {
-    return (
-      <figure className="work-media origin-art">
-        <div className="origin-pair">
-          <div><Image src="/work/origintrace.webp" alt="Repository sample image" fill sizes="(max-width: 767px) 43vw, 28vw" /><span>Original</span></div>
-          <div><Image src="/work/origintrace.webp" alt="The same sample with a tighter crop" fill sizes="(max-width: 767px) 43vw, 28vw" /><span>Crop variant</span></div>
-        </div>
-        <figcaption>Concept comparison · repository sample</figcaption>
-      </figure>
-    );
-  }
-  return null;
+  const alternate = {
+    "kamui-cloud": { src: "/work/kamui-mark.webp", alt: "Original Kamui Cloud project mark", caption: "Original repository artwork" },
+    bodhini: { src: "/work/bodhini-flow.svg", alt: "Bodhini’s five-step scan, read, verify, save and fill workflow", caption: "Original repository artwork" },
+    origintrace: { src: "/work/origintrace.webp", alt: "Original image from the OriginTrace repository’s example data", caption: "Repository sample image" },
+  }[project.slug];
+
+  if (!project.image && !alternate) return null;
+  const src = project.image ?? alternate?.src;
+  if (!src) return null;
+  const caption = project.preview?.label ?? alternate?.caption ?? (project.slug === "ocquota" ? "Terminal preview with fixture data" : project.slug === "orbit" ? "Workspace screenshot with demo data" : "Product screenshot");
+
+  return (
+    <figure className={`work-media media-${project.slug}`}>
+      <div className="work-image">
+        {project.preview ? <ProjectPreview preview={project.preview} poster={src} /> : (
+          <Image src={src} alt={project.imageAlt ?? alternate?.alt ?? `${project.title} product interface`} fill sizes="(max-width: 760px) 90vw, 48vw" />
+        )}
+      </div>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
 }
 
 export function ProjectLinks({ project, caseLink = true }: { project: Project; caseLink?: boolean }) {

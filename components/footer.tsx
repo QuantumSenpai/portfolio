@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Monogram, Signature } from "./monogram";
+import { Signature } from "./monogram";
 import { ThemeToggle } from "./theme-toggle";
 import { socials } from "@/lib/data";
 
@@ -8,8 +8,10 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="shell footer-inner">
-        <Link className="identity" href="/#top"><Monogram /> <span>© {new Date().getFullYear()} Krishnendu Adak</span></Link>
-        <Signature />
+        <div className="footer-signoff">
+          <Link className="identity" href="/#top" aria-label="Krishnendu Adak, back to top"><Signature /></Link>
+          <p>© {new Date().getFullYear()} Krishnendu Adak</p>
+        </div>
         <nav aria-label="Footer">
           <Link href="/#work">Work</Link>
           <Link href="/#reel">Reel</Link>

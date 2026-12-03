@@ -3,12 +3,12 @@ import "@fontsource-variable/instrument-sans/wght.css";
 import "@fontsource-variable/geist/wght.css";
 import "@fontsource-variable/geist-mono/wght.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { MotionProvider } from "@/components/providers/motion-provider";
+import { MotionSettings } from "@/components/motion-settings";
 import "./globals.css";
 
 const siteUrl = process.env.SITE_URL ?? "https://getkisu.tech";
 
-const title = "Through the Threshold — Krishnendu Adak";
+const title = "A little world of things I build — Krishnendu Adak";
 const description =
   "Krishnendu Adak (Kisu) — CSE student, web developer, video editor and NLP/ML enthusiast from Ghatal, West Bengal.";
 
@@ -40,8 +40,13 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport = { themeColor: "#07090D" };
+export const viewport = { themeColor: "#F6F4EE" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" suppressHydrationWarning><body><ThemeProvider><MotionProvider>{children}</MotionProvider></ThemeProvider></body></html>;
+  return <html lang="en" suppressHydrationWarning><body><svg className="absolute size-0 pointer-events-none" aria-hidden="true">
+    <defs>
+      <filter id="horizontal-paper-blur"><feGaussianBlur stdDeviation="7 0.6" /></filter>
+      <filter id="vertical-paper-blur"><feGaussianBlur stdDeviation="0.5 4" /></filter>
+    </defs>
+  </svg><ThemeProvider><MotionSettings>{children}</MotionSettings></ThemeProvider></body></html>;
 }

@@ -65,8 +65,8 @@ export const contactForm: ContactFormConfig = {
 export const email = "work.krishnendu.dev@gmail.com";
 
 export const heroCopy = {
-  headline: { first: "Building beyond", second: "the interface." },
-  subcopy: "Exploring software engineering, intelligent systems, cybersecurity, and the infrastructure that connects them.",
+  headline: { first: "A little world", second: "of things I build." },
+  subcopy: "I build software and experiment with AI, security, and cloud systems. I make motion and video edits, too.",
 };
 
 export interface GithubSectionConfig {

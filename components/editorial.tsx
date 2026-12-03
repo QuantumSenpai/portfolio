@@ -1,5 +1,6 @@
 import { Signature } from "./monogram";
 import Link from "next/link";
+import Image from "next/image";
 import { techIndex } from "@/lib/technology";
 import { ArrowRight } from "lucide-react";
 import { aboutSection, experiences, projects } from "@/lib/data";
@@ -18,22 +19,23 @@ export function EditorialSections() {
   return (
     <>
       <section id="about" tabIndex={-1} className="section about-panel" aria-labelledby="about-title">
-        <div className="shell editorial-split">
-          <div>
-            <p className="eyebrow">02 / About</p>
-            <h2 id="about-title">Curious by nature.<br /><span>An engineer by practice.</span></h2>
-          </div>
+        <div className="shell about-layout">
           <div className="about-copy">
-            <p>I’m Krishnendu Adak (Kisu), a B.Tech Computer Science and Engineering student at Adamas University in Barasat. I publish work as Kyzenn.</p>
-            <p>I build software, developer tools, and practical prototypes while exploring AI/ML, cloud computing, and distributed systems. I also work with motion design, visual design, and video editing.</p>
-            <p>I learn best by building things I can put in someone’s hands and improve after watching them use it.</p>
-            <p className="tech">Ghatal, West Bengal, India</p>
+            <p className="eyebrow">A little about me</p>
+            <h2 id="about-title">Hi, I’m Kisu.</h2>
+            <p>I’m Krishnendu Adak, a B.Tech Computer Science and Engineering student at Adamas University in Barasat. I publish work as Kyzenn.</p>
+            <p>I build software and developer tools while exploring AI/ML, cloud computing, and distributed systems. When I’m away from the code editor, I make motion designs and video edits.</p>
+            <p>I learn best by making something someone can try, then improving it after watching them use it.</p>
             <Signature />
           </div>
+          <figure className="about-portrait">
+            <Image src={aboutSection.portrait.src} alt={aboutSection.portrait.alt} width={600} height={600} sizes="(max-width:760px) 70vw, 365px" />
+            <figcaption>Krishnendu Adak · West Bengal, India</figcaption>
+          </figure>
         </div>
       </section>
       <section id="expertise" tabIndex={-1} className="shell section editorial-split" aria-labelledby="expertise-title">
-        <div><p className="eyebrow">03 / Expertise</p><h2 id="expertise-title">Engineering<br />expertise</h2></div>
+        <div><p className="eyebrow">Areas of practice</p><h2 id="expertise-title">Engineering<br />expertise</h2></div>
         <ol className="expertise-list" id="skills">
           {expertise.map(([title, description], index) => (
             <li key={title}><span className="tech">{String(index + 1).padStart(2, "0")}</span><details><summary>{title}</summary><p>{description}</p></details></li>
@@ -55,7 +57,7 @@ export function EditorialSections() {
       </div>
       <section id="experience" tabIndex={-1} className="section journey-panel" aria-labelledby="journey-title">
         <div className="shell editorial-split">
-          <div><p className="eyebrow">04 / Journey</p><h2 id="journey-title">Experience<br />&amp; education</h2></div>
+          <div><p className="eyebrow">The journey so far</p><h2 id="journey-title">Experience<br />&amp; education</h2></div>
           <ol className="timeline">
             <li><p className="tech">2026–2028</p><h3>Adamas University</h3><p>{aboutSection.education.line.split(", ")[0]} · Barasat</p></li>
             <li><p className="tech">2026</p><h3>Smart India Hackathon project</h3><p>Frontend development for the DESILFHURIZERS project.</p><Link className="text-link" href="/work/desulpherisers-site">Project record <ArrowRight /></Link></li>
@@ -70,7 +72,7 @@ export function EditorialSections() {
         </div>
       </section>
       <section id="building" className="shell section" aria-labelledby="building-title">
-        <div className="section-head"><div><p className="eyebrow">05 / Journal</p><h2 id="building-title">Currently building</h2></div></div>
+        <div className="section-head"><div><p className="eyebrow">From my notebook</p><h2 id="building-title">Currently building</h2></div></div>
         <ul className="journal-list">
           {building.map((project) => (
             <li key={project.slug}>

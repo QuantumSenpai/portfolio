@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+
 import { githubSection } from "@/lib/data";
 import type { ContributionDay, GithubActivity } from "@/lib/github";
 import { cn } from "@/lib/utils";
@@ -87,7 +87,18 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(gridRef, { once: true, margin: "-60px" });
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setInView(true);
+      observer.disconnect();
+    });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
 
   const cells = useMemo(() => {
     const list: { day: ContributionDay; weekIndex: number }[] = [];
@@ -283,7 +294,6 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
           <div
             ref={scrollRef}
             className="min-w-0 flex-1 overflow-x-auto"
-            data-lenis-prevent
           >
             <div
               className="grid gap-[4px]"
@@ -359,10 +369,10 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
           <span>More</span>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-8 border-t border-ink/10 pt-8 md:grid-cols-4">
+        <div className="contribution-stats grid grid-cols-2 gap-6 border-t border-ink/10 pt-5 md:grid-cols-4">
           {stats.map((stat) => (
             <div key={stat.label}>
-              <p className="font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-none text-ink">
+              <p className="font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-none text-ink">
                 {stat.value}
               </p>
               <p className="mt-2 text-sm text-ink-dim">{stat.label}</p>

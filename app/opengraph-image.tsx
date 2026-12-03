@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { aboutSection, heroCopy } from "@/lib/data";
 
@@ -5,49 +7,27 @@ export const alt = `${aboutSection.portrait.name} — ${heroCopy.headline.first}
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const postcard = await readFile(join(process.cwd(), "public/studio/social-landscape.jpg"));
   return new ImageResponse(
-    (
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: "100%",
-          height: "100%",
-          padding: "80px",
-          background: "#07090D",
-          color: "#F0F3F7",
-          fontFamily: "sans-serif",
-        }}
-      >
-        <div style={{ display: "flex", fontSize: 26, color: "#91BCDF" }}>
-          <svg viewBox="0 0 64 64" width="32" height="32" style={{marginRight:16}}><path fill="#C3DDF0" d="M12 51 47 9 56 5 54 15 21 57 12 59zM9 40l9-11 9 7-7 9zM31 44l8-10 12 17-10 4z"/></svg>
-          Through the Threshold
+    <div style={{ display:"flex", alignItems:"center", width:"100%", height:"100%", gap:50, padding:55, background:"#f6f4ee", color:"#272b28", fontFamily:"sans-serif" }}>
+      <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-start", width:475 }}>
+        {/* eslint-disable @next/next/no-img-element -- ImageResponse renders static embedded sources. */}
+        <svg viewBox="0 0 64 64" width="56" height="56">
+          <rect x="2" y="2" width="60" height="60" rx="13" fill="#f4eddd" />
+          <path d="M10 43C20 39 26 20 33 11c3-4 7-2 5 3-5 11-15 17-15 21s9 15 17 10l12-9" fill="none" stroke="#2e4234" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="49" cy="21" r="3" fill="#b45133" />
+        </svg>
+        <div style={{ display:"flex", flexDirection:"column", fontSize:48, letterSpacing:-2.4, lineHeight:1.06, margin:"21px 0 20px" }}>
+          <div>{heroCopy.headline.first}</div><div>{heroCopy.headline.second}</div>
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 72,
-              fontWeight: 500,
-              letterSpacing: "-0.03em",
-              lineHeight: 1,
-            }}
-          >
-            {heroCopy.headline.first} {heroCopy.headline.second}
-          </div>
-          <div style={{ display: "flex", fontSize: 30, color: "#A3ADBC" }}>
-            {heroCopy.subcopy}
-          </div>
-        </div>
-
-        <div style={{ display: "flex", fontSize: 30, fontWeight: 700 }}>
-          {aboutSection.portrait.name}
-        </div>
+        <p style={{ fontSize:23, color:"#365744", margin:0 }}>{aboutSection.portrait.name}</p>
       </div>
-    ),
-    { ...size }
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"center", width:565, height:420, padding:10, border:"1px solid #d5d8ce", background:"#fffdf8" }}>
+        <img alt="" src={`data:image/jpeg;base64,${postcard.toString("base64")}`} width="540" height="385" style={{ objectFit:"cover" }} />
+        {/* eslint-enable @next/next/no-img-element */}
+      </div>
+    </div>,
+    size,
   );
 }

@@ -147,10 +147,10 @@ puts the entry in the horizontal 9:16 rail, `kind: "video"` in the 16:9 grid.
   current journal focus.
 - `lib/technology.ts` holds the marquee selection and full technology index.
 - `components/nav.tsx` and `components/footer.tsx` define navigation.
-- `components/hero-scene.tsx` renders the static poster. Its optional children
-  mount in a decorative overlay sized to the scene. `PortalMotion` manages the
-  lazy WebGL renderer, quality tiers, and pause control. Crop-relative shader
-  coordinates live in `lib/portal-shaders.ts`.
+- `components/studio-landscape.tsx` composes the two landscape prints and the
+  SVG weather vane. Source and export details are in [Studio assets](STUDIO-ASSETS.md).
+- `lib/folders.ts` defines the individual paper stocks and diagram captions.
+  `components/engineering-artifact.tsx` implements the illustrations.
 - `app/resume/page.tsx` renders a print-friendly résumé from the existing
   education and experience data.
 
@@ -179,7 +179,7 @@ nothing is sent to Formspree.
 
 `FORMSPREE_FORM_ID` — the Formspree form id, used server-side only.
 `GITHUB_TOKEN` — a GitHub token with read access, used server-side only. Without
-it the contributions section is hidden.
+it the contribution calendar shows an unavailable state.
 `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` — optional, enable the
 shared rate limiter.
 `SITE_URL` — the public origin, used for metadata, robots.txt and sitemap.xml.

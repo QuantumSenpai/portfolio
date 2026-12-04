@@ -20,7 +20,12 @@ async function handler(request: Request) {
     try {
       const bytes = await readLimitedBody(request, 8 * 1024);
       if (!bytes) return new Response(null, { status: 413, headers: noStore });
-      boundedRequest = new Request(request, { body: bytes });
+      boundedRequest = new Request(request.url, {
+        method: request.method,
+        headers: request.headers,
+        signal: request.signal,
+        body: bytes,
+      });
     } catch {
       return new Response(null, { status: 400, headers: noStore });
     }

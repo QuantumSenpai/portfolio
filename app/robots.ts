@@ -1,13 +1,9 @@
 import type { MetadataRoute } from "next";
+import { canonical } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.SITE_URL ?? "https://getkisu.tech";
-
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: `${siteUrl}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/auth", "/api/contact"] },
+    sitemap: canonical("/sitemap.xml"),
   };
 }

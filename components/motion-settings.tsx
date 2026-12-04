@@ -1,33 +1,66 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { SlidersHorizontal } from "lucide-react";
 
 const storageKey = "kyzenn:motion-paused";
-const MotionContext = createContext<{ paused: boolean; reduced: boolean; setPaused: (paused: boolean) => void }>({
+const posterEntrance = `try {
+  if (location.pathname === "/" && !location.hash &&
+      window.scrollY === 0 &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      localStorage.getItem(${JSON.stringify(storageKey)}) !== "true" &&
+      !localStorage.getItem("kyzenn:opening-v6")) {
+    localStorage.setItem("kyzenn:opening-v6", "1");
+    document.documentElement.setAttribute("data-opening", "");
+    const interrupts = ["wheel", "touchmove", "keydown", "hashchange", "pagehide"];
+    const finish = () => {
+      document.documentElement.removeAttribute("data-opening");
+      document.removeEventListener("animationend", end);
+      document.removeEventListener("animationcancel", end);
+      for (const type of interrupts) window.removeEventListener(type, finish);
+    };
+    const end = (event) => {
+      if (event.animationName === "entry-exit") finish();
+    };
+    document.addEventListener("animationend", end);
+    document.addEventListener("animationcancel", end);
+    for (const type of interrupts) window.addEventListener(type, finish, { passive: true });
+  }
+} catch {}`;
+
+const MotionContext = createContext<{ paused: boolean | null; reduced: boolean; setPaused: (paused: boolean) => void }>({
   paused: false, reduced: false, setPaused() {},
 });
 
 export function useMotionPaused() {
   const { paused, reduced } = useContext(MotionContext);
-  return paused || reduced;
+  return paused !== false || reduced;
+}
+
+export function useMotionSettings() {
+  return useContext(MotionContext);
 }
 
 export function MotionSettings({ children }: { children: ReactNode }) {
-  const [paused, updatePaused] = useState(false);
+  const [paused, updatePaused] = useState<boolean | null>(null);
   const [reduced, updateReduced] = useState(false);
 
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => updateReduced(media.matches);
     sync();
-    try { updatePaused(localStorage.getItem(storageKey) === "true"); } catch {}
+    try {
+      updatePaused(localStorage.getItem(storageKey) === "true");
+    } catch {
+      updatePaused(false);
+    }
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
+    if (paused === null) return;
     document.documentElement.toggleAttribute("data-still", paused || reduced);
+    if (paused || reduced) document.documentElement.removeAttribute("data-opening");
     return () => document.documentElement.removeAttribute("data-still");
   }, [paused, reduced]);
 
@@ -39,24 +72,9 @@ export function MotionSettings({ children }: { children: ReactNode }) {
         updatePaused(value);
         try { localStorage.setItem(storageKey, String(value)); } catch {}
       },
-    }}>{children}</MotionContext.Provider>
-  );
-}
-
-export function MotionPreferences() {
-  const { paused, reduced, setPaused } = useContext(MotionContext);
-  return (
-    <details className="motion-preferences" onKeyDown={event => {
-      if (event.key !== "Escape" || !event.currentTarget.open) return;
-      event.stopPropagation();
-      event.currentTarget.open = false;
-      event.currentTarget.querySelector("summary")?.focus();
     }}>
-      <summary aria-label="Motion preferences"><SlidersHorizontal size={17} /></summary>
-      <div className="motion-menu">
-        <label><input type="checkbox" checked={!paused && !reduced} disabled={reduced} onChange={event => setPaused(!event.target.checked)} /> Allow decorative motion</label>
-        {reduced && <p>Your device is set to reduced motion.</p>}
-      </div>
-    </details>
+      <script dangerouslySetInnerHTML={{ __html: posterEntrance }} />
+      {children}
+    </MotionContext.Provider>
   );
 }

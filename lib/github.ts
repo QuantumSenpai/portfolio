@@ -86,7 +86,7 @@ export async function getGithubActivity(): Promise<GithubActivity | null> {
     const calendar =
       payload.data?.user?.contributionsCollection?.contributionCalendar;
 
-    if (!calendar || !Array.isArray(calendar.weeks)) {
+    if (!calendar || typeof calendar.totalContributions !== "number" || !Array.isArray(calendar.weeks)) {
       const reason = payload.errors?.[0]?.message;
       warn(
         `GitHub GraphQL response could not be read${reason ? `: ${reason}` : "."}`
@@ -95,7 +95,7 @@ export async function getGithubActivity(): Promise<GithubActivity | null> {
     }
 
     return {
-      totalContributions: calendar.totalContributions ?? 0,
+      totalContributions: calendar.totalContributions,
       fetchedAt: response.headers.get("date") ?? undefined,
       weeks: calendar.weeks.map((week) => ({
         contributionDays: week.contributionDays ?? [],

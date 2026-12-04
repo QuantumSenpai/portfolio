@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { isIP } from "node:net";
 import { contactForm } from "@/lib/data";
 import { rateLimitSubmission } from "@/lib/rate-limit";
+import { readLimitedBody } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
@@ -22,69 +24,45 @@ function str(value: unknown): string {
 }
 
 function isSameOrigin(request: Request): boolean {
-  const allowed = new Set<string>();
-
-  const requestHost = request.headers.get("host");
-  if (requestHost) allowed.add(requestHost);
-
-  const siteUrl = process.env.SITE_URL;
-  if (siteUrl) {
-    try {
-      allowed.add(new URL(siteUrl).host);
-    } catch {
-
-    }
+  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
+  const candidate = request.headers.get("origin") ?? request.headers.get("referer");
+  if (!candidate) return false;
+  try {
+    const candidateOrigin = new URL(candidate).origin;
+    const allowed = new Set([new URL(request.url).origin]);
+    const host = request.headers.get("host");
+    const protocol = process.env.VERCEL === "1" ? "https:" : new URL(request.url).protocol;
+    if (host) allowed.add(new URL(`${protocol}//${host}`).origin);
+    if (allowed.has(candidateOrigin)) return true;
+    return Boolean(process.env.SITE_URL && candidateOrigin === new URL(process.env.SITE_URL).origin);
+  } catch {
+    return false;
   }
-
-  if (allowed.size === 0) return false;
-
-  for (const candidate of [
-    request.headers.get("origin"),
-    request.headers.get("referer"),
-  ]) {
-    if (!candidate) continue;
-    try {
-      if (allowed.has(new URL(candidate).host)) return true;
-    } catch {
-
-    }
-  }
-
-  return false;
 }
 
 export async function POST(request: Request) {
-
-  const declared = Number(request.headers.get("content-length") ?? "0");
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
-    return fail(413, contactForm.errors.invalidRequest);
-  }
-
-  let raw: string;
-  try {
-    raw = await request.text();
-  } catch {
-    return fail(400, contactForm.errors.invalidRequest);
-  }
-
-  if (raw.length > MAX_BODY_BYTES) {
-    return fail(413, contactForm.errors.invalidRequest);
+  if (!isSameOrigin(request)) return fail(403, contactForm.errors.invalidRequest);
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return fail(415, contactForm.errors.invalidRequest);
   }
 
   let payload: unknown;
   try {
-    payload = JSON.parse(raw);
+    const bytes = await readLimitedBody(request, MAX_BODY_BYTES);
+    if (!bytes) return fail(413, contactForm.errors.invalidRequest);
+    payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     return fail(400, contactForm.errors.invalidRequest);
   }
 
-  const body = (payload ?? {}) as Record<string, unknown>;
-
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return fail(400, contactForm.errors.invalidRequest);
+  }
+  const body = payload as Record<string, unknown>;
 
   if (str(body.company) !== "") {
     return NextResponse.json({ ok: true });
   }
-
 
   const startedAt = Number(body.startedAt);
   if (
@@ -95,16 +73,9 @@ export async function POST(request: Request) {
     return fail(400, contactForm.errors.invalidRequest);
   }
 
-
-  if (!isSameOrigin(request)) {
-    return fail(403, contactForm.errors.invalidRequest);
-  }
-
-
   if (body.consent !== true) {
     return fail(400, contactForm.errors.missingConsent);
   }
-
 
   const name = str(body.name);
   const email = str(body.email);
@@ -124,19 +95,22 @@ export async function POST(request: Request) {
     return fail(400, contactForm.errors.invalidFields);
   }
 
-
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-  const limit = await rateLimitSubmission(ip);
+  const forwardedIp = process.env.VERCEL === "1"
+    ? request.headers.get("x-vercel-forwarded-for")?.trim() ?? ""
+    : "";
+  const limit = await rateLimitSubmission(isIP(forwardedIp) ? forwardedIp : "unknown");
+  if ("unavailable" in limit) {
+    return fail(503, contactForm.errors.sendFailed, { "Retry-After": "5" });
+  }
   if (!limit.allowed) {
     return fail(429, contactForm.errors.rateLimited, {
       "Retry-After": String(limit.retryAfterSeconds),
     });
   }
 
-
   const formId = process.env.FORMSPREE_FORM_ID;
-  if (!formId) {
-    console.error("[contact] FORMSPREE_FORM_ID is not configured");
+  if (!formId || !/^[A-Za-z0-9_-]+$/.test(formId)) {
+    console.error("[contact] FORMSPREE_FORM_ID is missing or invalid");
     return fail(500, contactForm.errors.sendFailed);
   }
 
@@ -149,6 +123,8 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({ name, email, service, message }),
       cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!upstream.ok) {

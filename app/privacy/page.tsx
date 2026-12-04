@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { email, privacy } from "@/lib/data";
+import { canonical } from "@/lib/seo";
 import { Footer } from "@/components/footer";
 
+const title = "Privacy policy · Krishnendu Adak";
+const description = "How the portfolio handles contact messages, browser preferences, and owner sign-in.";
+
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "What this site collects, what it does not, and how to ask for anything to be corrected or deleted.",
+  title, description, alternates: { canonical: canonical("/privacy") },
+  openGraph: { title, description, url: canonical("/privacy"), images: [canonical("/opengraph-image")] },
+  twitter: { card: "summary_large_image", title, description, images: [canonical("/opengraph-image")] },
 };
 
 export default function PrivacyPage() {
@@ -14,7 +18,7 @@ export default function PrivacyPage() {
     <>
       <main id="main" className="relative w-full py-24 sm:py-32">
         <div className="mx-auto w-full max-w-[1680px] px-5 md:px-10 lg:px-16">
-          <Link
+          <Link prefetch={false}
             href="/"
             className="inline-flex min-h-11 items-center gap-1.5 font-mono text-sm tracking-[0.04em] text-ink-dim transition-colors [@media(hover:hover)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-4"
           >

@@ -31,28 +31,27 @@ function getUpstash() {
 
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
+  if (!url && !token) return null;
+  if (!url || !token) throw new Error("Incomplete Upstash configuration");
 
   const redis = new Redis({ url, token });
+  const options = { redis, analytics: false, timeout: 2000 };
 
   upstashLimiters = {
     ipHourly: new Ratelimit({
-      redis,
+      ...options,
       limiter: Ratelimit.slidingWindow(PER_IP_HOURLY, "1 h"),
       prefix: "contact:ip:hour",
-      analytics: false,
     }),
     ipDaily: new Ratelimit({
-      redis,
+      ...options,
       limiter: Ratelimit.slidingWindow(PER_IP_DAILY, "1 d"),
       prefix: "contact:ip:day",
-      analytics: false,
     }),
     global: new Ratelimit({
-      redis,
+      ...options,
       limiter: Ratelimit.slidingWindow(GLOBAL_DAILY, "1 d"),
       prefix: "contact:global:day",
-      analytics: false,
     }),
   };
 
@@ -62,90 +61,63 @@ function getUpstash() {
 type Bucket = { count: number; resetAt: number };
 const memory = new Map<string, Bucket>();
 
-function memoryLimit(
-  key: string,
-  max: number,
-  windowMs: number
-): RateLimitResult {
+function memoryLimit(key: string): RateLimitResult {
   const now = Date.now();
-
   for (const [existingKey, bucket] of memory) {
     if (bucket.resetAt <= now) memory.delete(existingKey);
   }
 
-  const bucket = memory.get(key);
-  if (!bucket) {
-    const resetAt = now + windowMs;
-    memory.set(key, { count: 1, resetAt });
-    return {
-      allowed: true,
-      retryAfterSeconds: Math.ceil(windowMs / 1000),
-    };
+  const windows = [
+    [`h:${key}`, PER_IP_HOURLY, HOUR_MS],
+    [`d:${key}`, PER_IP_DAILY, DAY_MS],
+    ["g:all", GLOBAL_DAILY, DAY_MS],
+  ] as const;
+  const result = toResult(windows.map(([bucketKey, max]) => {
+    const bucket = memory.get(bucketKey);
+    return { success: !bucket || bucket.count < max, reset: bucket?.resetAt ?? now };
+  }));
+  if (!result.allowed) return result;
+
+  for (const [bucketKey, , windowMs] of windows) {
+    const bucket = memory.get(bucketKey);
+    if (bucket) bucket.count++;
+    else memory.set(bucketKey, { count: 1, resetAt: now + windowMs });
   }
-
-  bucket.count += 1;
-  memory.set(key, bucket);
-
-  return {
-    allowed: bucket.count <= max,
-    retryAfterSeconds: Math.max(
-      1,
-      Math.ceil((bucket.resetAt - now) / 1000)
-    ),
-  };
+  return result;
 }
 
-let warned = false;
-
-function warnOnce(reason: string) {
-  if (warned) return;
-  warned = true;
-  console.warn(
-    `[rate-limit] ${reason} — falling back to the in-memory limiter.`
-  );
-}
-
-function toResult(results: { success: boolean; reset: number }[]) {
+function toResult(results: { success: boolean; reset: number; reason?: string }[]): RateLimitResult {
+  if (results.some((result) => result.reason === "timeout")) throw new Error("Rate limit timed out");
   const blocked = results.filter((result) => !result.success);
   if (blocked.length === 0) return { allowed: true, retryAfterSeconds: 0 };
 
-  const reset = Math.min(...blocked.map((result) => result.reset));
+  const reset = Math.max(...blocked.map((result) => result.reset));
   return {
     allowed: false,
     retryAfterSeconds: Math.max(1, Math.ceil((reset - Date.now()) / 1000)),
   };
 }
 
+let warned = false;
+
 export async function rateLimitSubmission(
   ip: string
-): Promise<RateLimitResult> {
+): Promise<RateLimitResult | { unavailable: true }> {
   const key = hashIp(ip);
-  const upstash = getUpstash();
-
-  if (upstash) {
-    try {
-      const [hourly, daily, global] = await Promise.all([
-        upstash.ipHourly.limit(key),
-        upstash.ipDaily.limit(key),
-        upstash.global.limit("all"),
-      ]);
-      return toResult([hourly, daily, global]);
-    } catch {
-      warnOnce("Upstash could not be reached");
+  try {
+    const upstash = getUpstash();
+    if (!upstash) return memoryLimit(key);
+    const perIp = toResult(await Promise.all([
+      upstash.ipHourly.limit(key),
+      upstash.ipDaily.limit(key),
+    ]));
+    if (!perIp.allowed) return perIp;
+    return toResult([await upstash.global.limit("all")]);
+  } catch {
+    if (!warned) {
+      console.warn("[rate-limit] Upstash is unavailable or misconfigured");
+      warned = true;
     }
-  } else {
-    warnOnce(
-      "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are not set"
-    );
+    return { unavailable: true };
   }
-
-  const hourly = memoryLimit(`h:${key}`, PER_IP_HOURLY, HOUR_MS);
-  const daily = memoryLimit(`d:${key}`, PER_IP_DAILY, DAY_MS);
-  const global = memoryLimit("g:all", GLOBAL_DAILY, DAY_MS);
-
-  return toResult([
-    { success: hourly.allowed, reset: Date.now() + hourly.retryAfterSeconds * 1000 },
-    { success: daily.allowed, reset: Date.now() + daily.retryAfterSeconds * 1000 },
-    { success: global.allowed, reset: Date.now() + global.retryAfterSeconds * 1000 },
-  ]);
 }

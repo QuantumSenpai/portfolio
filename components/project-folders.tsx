@@ -21,7 +21,10 @@ export function ProjectFolders({ projects, media }: { projects: Project[]; media
       const index = projects.findIndex(item => location.hash === `#${item.slug}`);
       if (index < 0) return;
       setSelection(previous => ({ index, direction: index >= previous.index ? 1 : -1, media: false }));
-      requestAnimationFrame(() => tabs.current[index]?.scrollIntoView({ block: "nearest" }));
+      const tab = tabs.current[index];
+      const disclosure = tab?.closest("details");
+      if (disclosure) disclosure.open = true;
+      requestAnimationFrame(() => tab?.scrollIntoView({ block: "nearest" }));
     };
     window.addEventListener("hashchange", followHash);
     followHash();

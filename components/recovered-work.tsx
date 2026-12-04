@@ -8,10 +8,10 @@ export function RecoveredWork() {
   return (
     <section id="research" className="shell recovered-research" aria-labelledby="research-title">
       <div className="editorial-split">
-        <div><p className="eyebrow">Research</p><h2 id="research-title">From scan to report.</h2></div>
+        <div><p className="eyebrow">Research</p><h2 id="research-title" className="kinetic-heading" data-reveal>From scan <em>to report.</em></h2></div>
         <div>
           <p>{research.summary}</p>
-          <Link className="text-link" href="/work/alzheimers-mri-classifier">Research case study <ArrowRight /></Link>
+          <Link prefetch={false} className="text-link" href="/work/alzheimers-mri-classifier">Research case study <ArrowRight /></Link>
         </div>
       </div>
     </section>

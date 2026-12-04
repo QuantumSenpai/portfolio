@@ -1,21 +1,36 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/instrument-sans/wght.css";
-import "@fontsource-variable/geist/wght.css";
+import localFont from "next/font/local";
 import "@fontsource-variable/geist-mono/wght.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { MotionSettings } from "@/components/motion-settings";
 import "./globals.css";
+import "./portfolio.css";
 
-const siteUrl = process.env.SITE_URL ?? "https://getkisu.tech";
+import { canonical, homeTitle, homeDescription, ogSize, origin, siteName } from "@/lib/seo";
 
-const title = "A little world of things I build — Krishnendu Adak";
-const description =
-  "Krishnendu Adak (Kisu) — CSE student, web developer, video editor and NLP/ML enthusiast from Ghatal, West Bengal.";
+const generalSans = localFont({
+  src: [
+    { path: "../fonts/GeneralSans-Regular.woff2", weight: "400" },
+    { path: "../fonts/GeneralSans-Medium.woff2", weight: "500" },
+    { path: "../fonts/GeneralSans-Semibold.woff2", weight: "600" },
+  ],
+  variable: "--general-sans",
+  display: "swap",
+});
+
+const caveat = localFont({
+  src: "../fonts/Caveat-Latin.woff2",
+  weight: "500 700",
+  variable: "--handwritten",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
-  description,
+  metadataBase: new URL(origin),
+  title: homeTitle,
+  description: homeDescription,
+  authors: [{ name: siteName, url: canonical("/") }],
+  creator: siteName,
   icons: {
     icon: [
       { url: "/kyzenn.svg", sizes: "any", type: "image/svg+xml" },
@@ -28,25 +43,27 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: siteUrl,
+    url: canonical("/"),
     siteName: "Kisu",
-    title,
-    description,
+    locale: "en_IN",
+    title: homeTitle,
+    description: homeDescription,
+    images: [{ url: "/opengraph-image", ...ogSize, alt: homeTitle }],
   },
   twitter: {
     card: "summary_large_image",
-    title,
-    description,
+    title: homeTitle,
+    description: homeDescription,
+    images: [{ url: "/opengraph-image", ...ogSize, alt: homeTitle }],
   },
 };
 
-export const viewport = { themeColor: "#F6F4EE" };
+export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#edf2f6" }, { media: "(prefers-color-scheme: dark)", color: "#11151b" }] };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" suppressHydrationWarning><body><svg className="absolute size-0 pointer-events-none" aria-hidden="true">
-    <defs>
-      <filter id="horizontal-paper-blur"><feGaussianBlur stdDeviation="7 0.6" /></filter>
-      <filter id="vertical-paper-blur"><feGaussianBlur stdDeviation="0.5 4" /></filter>
-    </defs>
-  </svg><ThemeProvider><MotionSettings>{children}</MotionSettings></ThemeProvider></body></html>;
+  return (
+    <html lang="en" className={`${generalSans.variable} ${caveat.variable}`} suppressHydrationWarning>
+      <body><ThemeProvider><MotionSettings>{children}</MotionSettings></ThemeProvider></body>
+    </html>
+  );
 }

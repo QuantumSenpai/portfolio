@@ -1,72 +1,82 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Play, X } from "lucide-react";
 import { reelSection, videos, type ReelVideo } from "@/lib/data";
+import { HandNote } from "./hand-note";
 
-type Playback = { active: string | null; setActive: (value: string | null) => void };
-
-function VideoPrint({ video, active, setActive }: { video: ReelVideo } & Playback) {
-  const frame = useRef<HTMLDivElement>(null);
-  const playing = active === video.id;
-  const vertical = video.kind === "short";
-  const [portraitPosterUnavailable, setPortraitPosterUnavailable] = useState(false);
-  const thumbnail = video.thumb ?? `https://i.ytimg.com/vi/${video.id}/${vertical && !portraitPosterUnavailable ? "oar2.jpg" : "hqdefault.jpg"}`;
-
-  useEffect(() => {
-    if (!playing || !frame.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) setActive(null);
-    }, { threshold: .05 });
-    observer.observe(frame.current);
-    const stop = () => { if (document.hidden) setActive(null); };
-    document.addEventListener("visibilitychange", stop);
-    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", stop); };
-  }, [playing, setActive]);
-
-  return (
-    <article>
-      <div ref={frame} className="reel-media" data-vertical={vertical || undefined} style={{ aspectRatio: vertical ? "9 / 16" : "16 / 9" }}>
-        {playing ? (
-          <iframe src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`} title={video.title}
-            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
-        ) : (
-          <button type="button" onClick={() => setActive(video.id)} aria-label={`Open player: ${video.title}`}>
-            <Image src={thumbnail} alt="" onError={() => { if (vertical) setPortraitPosterUnavailable(true); }} fill sizes={vertical ? "(max-width: 760px) 156px, 245px" : "(max-width: 760px) 92vw, 42vw"} />
-            <span className="reel-play"><Play aria-hidden="true" /> Play</span>
-          </button>
-        )}
-      </div>
-      {vertical ? <h4>{video.title}</h4> : <h3>{video.title}</h3>}
-      {video.caption && <p>{video.caption}</p>}
-    </article>
-  );
-}
+const poster = (video: ReelVideo) => video.thumb ?? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+const featured = videos.filter(video => video.kind === "video");
+const shorts = videos.filter(video => video.kind === "short");
 
 export function Reel() {
-  const [active, setActive] = useState<string | null>(null);
-  const shortsRail = useRef<HTMLDivElement>(null);
-  const edits = videos.filter(video => video.id && video.kind === "video");
-  const shorts = videos.filter(video => video.id && video.kind === "short");
+  const [active, setActive] = useState<ReelVideo | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const [lead, ...otherEdits] = featured;
+
+  function openPlayer(video: ReelVideo, button: HTMLButtonElement) {
+    trigger.current = button;
+    setActive(video);
+    dialog.current?.showModal();
+  }
+
   return (
     <section className="shell reel-shell" aria-labelledby="reel-title">
-      <div className="section-head">
-        <div><p className="eyebrow">Motion &amp; editing</p><h2 id="reel-title">{reelSection.heading}</h2></div>
-        <a className="text-link" href={reelSection.channelUrl}>YouTube channel <ArrowUpRight /></a>
-      </div>
-      <div className="reel-edits">{edits.map(video => <VideoPrint key={video.id} video={video} active={active} setActive={setActive} />)}</div>
-      <div className="reel-shorts">
-        <div className="section-head">
-          <h3>Short edits</h3>
-          <div className="actions">
-            {[-1, 1].map(direction => <button className="button secondary" type="button" key={direction} aria-label={direction === -1 ? "Previous short" : "Next short"} onClick={() => {
-              shortsRail.current?.scrollBy({ left: direction * Math.min(500, shortsRail.current.clientWidth) });
-            }}>{direction === -1 ? <ArrowLeft /> : <ArrowRight />}</button>)}
-          </div>
+      <div className="reel-heading">
+        <div className="chapter-lockup">
+          <h2 className="chapter-title" id="reel-title">Reel &amp; videos<span>.</span></h2>
+          <HandNote arrow>A few cuts from the timeline</HandNote>
         </div>
-        <div ref={shortsRail} className="reel-short-rail">{shorts.map(video => <VideoPrint key={video.id} video={video} active={active} setActive={setActive} />)}</div>
+        <a className="home-action" href={reelSection.channelUrl}>YouTube <ArrowUpRight aria-hidden="true" /></a>
       </div>
+      <div className="reel-program">
+        <figure className="reel-feature">
+          <button className="reel-poster" type="button" aria-label={`Open player: ${lead.title}`}
+            onClick={event => openPlayer(lead, event.currentTarget)}>
+            <Image src={poster(lead)} alt="" fill quality={85} sizes="(max-width: 680px) 92vw, (max-width: 950px) 88vw, 62vw" />
+            <span><Play aria-hidden="true" /> Play edit</span>
+          </button>
+          <figcaption><strong>{lead.title}</strong><span>{lead.caption}</span></figcaption>
+        </figure>
+        <div className="reel-selection">
+          {otherEdits.map(video => (
+            <figure key={video.id}>
+              <button className="reel-poster" type="button" aria-label={`Open player: ${video.title}`}
+                onClick={event => openPlayer(video, event.currentTarget)}>
+                <Image src={poster(video)} alt="" fill quality={85} sizes="(max-width: 680px) 92vw, (max-width: 950px) 45vw, 30vw" />
+                <span><Play aria-hidden="true" /> Play edit</span>
+              </button>
+              <figcaption><strong>{video.title}</strong><span>{video.caption}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <div className="shorts-section" id="shorts" aria-labelledby="shorts-title">
+        <header><h3 id="shorts-title">Shorts<span>.</span></h3>
+          <a className="home-action" href={`${reelSection.channelUrl}/shorts`}>More on YouTube <ArrowUpRight aria-hidden="true" /></a>
+        </header>
+        <ul className="shorts-rail" tabIndex={0} aria-label="Shorts, scroll to view more">
+          {shorts.map(video => {
+            const title = video.title.replace(/\s+#.*$/, "");
+            return <li key={video.id}>
+              <button type="button" className="reel-poster shorts-poster" aria-label={`Open short: ${title}`}
+                onClick={event => openPlayer(video, event.currentTarget)}>
+                <Image src={poster(video)} alt="" fill sizes="(max-width: 600px) 43vw, 195px" />
+                <span><Play size={15} aria-hidden="true" /></span>
+              </button>
+              <p>{title}</p>
+            </li>;
+          })}
+        </ul>
+      </div>
+      <dialog className={`portfolio-dialog reel-dialog${active?.kind === "short" ? " short-dialog" : ""}`} ref={dialog} aria-label={active?.title ?? "Video player"}
+        onClose={() => { setActive(null); trigger.current?.focus(); }}>
+        <div className="dialog-head"><span>{active?.title}</span><button type="button" aria-label="Close player" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button></div>
+        {active && <iframe src={`https://www.youtube-nocookie.com/embed/${active.id}?rel=0`} title={active.title}
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
+      </dialog>
     </section>
   );
 }

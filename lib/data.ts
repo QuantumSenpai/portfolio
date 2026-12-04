@@ -65,8 +65,8 @@ export const contactForm: ContactFormConfig = {
 export const email = "work.krishnendu.dev@gmail.com";
 
 export const heroCopy = {
-  headline: { first: "A little world", second: "of things I build." },
-  subcopy: "I build software and experiment with AI, security, and cloud systems. I make motion and video edits, too.",
+  headline: { first: "KRISHNENDU", second: "ADAK" },
+  subcopy: "Software developer & motion designer.",
 };
 
 export interface GithubSectionConfig {
@@ -191,7 +191,7 @@ export interface PrivacyConfig {
 }
 
 export const privacy: PrivacyConfig = {
-  updated: "22 October 2026",
+  updated: "4 December 2026",
   sections: [
     {
       heading: "What the contact form collects",
@@ -220,8 +220,8 @@ export const privacy: PrivacyConfig = {
     {
       heading: "Cookies and analytics",
       paragraphs: [
-        "This site sets no cookies. There is no analytics or tracking package, tag manager or tracking script in the code, so nothing about your visit is measured, profiled or shared.",
-        "Your browser stores your theme preference under the key 'theme' and the time of your last successful contact form submission under 'contact:cooldown'. The cooldown prevents immediate repeat submissions. These locally stored values are never sent to me.",
+        "The public portfolio does not set tracking cookies or run analytics. The private admin area uses a session cookie to keep the owner signed in.",
+        "Your browser stores your theme and motion preferences, whether the opening has played, and the time of your last successful contact form submission. These values are stored locally and are not sent to the portfolio.",
       ],
     },
     {
@@ -400,7 +400,6 @@ export const projects: Project[] = [
     tags: ["Python", "XGBoost", "FastAPI"],
     featured: true,
     repoUrl: "https://github.com/QuantumSenpai/fraudlens",
-    liveUrl: "https://fraudlens-psi.vercel.app",
   },
   // TODO add screenshot
   {
@@ -776,7 +775,7 @@ export const aboutSection: AboutSectionConfig = {
   eyebrow: "003 / About",
   heading: "Crafting digital experiences with code and motion.",
   bio: [
-    "CSE student, web developer, video editor and NLP/ML enthusiast from Ghatal, West Bengal. Blending technical engineering with cinematic storytelling and motion aesthetics.",
+    "CSE student, web developer, video editor and NLP/ML enthusiast from West Bengal, India. Blending technical engineering with cinematic storytelling and motion aesthetics.",
     "I believe in clean design, performant code, and visual impact. Every interface should feel responsive, alive, and intuitive to navigate.",
   ],
   education: {
@@ -958,59 +957,70 @@ export interface ReelVideo {
 export const videos: ReelVideo[] = [
   {
     id: "RSFbZIeSGmg",
+    thumb: "/reel/yuta-hd.webp",
     title: "JJK · Yuta Edit",
     caption: "After Effects · Anime Edit",
     kind: "video",
   },
   {
     id: "zp42sJYuLP8",
+    thumb: "/reel/royalty-hd.webp",
     title: "Royalty · Solo Leveling",
     caption: "Motion Design",
     kind: "video",
   },
   {
     id: "PMZbuAV5hYQ",
+    thumb: "/reel/way-down-hd.webp",
     title: "JJK S2 Edit",
     caption: "After Effects · Premiere Pro",
     kind: "video",
   },
   {
     id: "o_C3w5IU_xY",
+    thumb: "/reel/shorts/o_C3w5IU_xY.webp",
     title: "Purav Jha Cooked Everyone 💀 #shorts",
     kind: "short",
   },
   {
     id: "IFQmWkVhSLo",
+    thumb: "/reel/shorts/IFQmWkVhSLo.webp",
     title: "Pinda Was Built Different 💀 #shorts #dhurandhar",
     kind: "short",
   },
   {
     id: "mOgmeADzdDg",
+    thumb: "/reel/shorts/mOgmeADzdDg.webp",
     title: "Nobody Was Ready For Him 💀 #shorts #edit",
     kind: "short",
   },
   {
     id: "793Zsf_N4ZE",
+    thumb: "/reel/shorts/793Zsf_N4ZE.webp",
     title: "The Most Dangerous Son 💀 #shorts",
     kind: "short",
   },
   {
     id: "6dqUzpzvaNM",
+    thumb: "/reel/shorts/6dqUzpzvaNM.webp",
     title: "The King Of KGF 👑 #shorts",
     kind: "short",
   },
   {
     id: "0QLfE0aSg0Q",
+    thumb: "/reel/shorts/0QLfE0aSg0Q.webp",
     title: "Zaroorat ❤️‍🩹 #shorts",
     kind: "short",
   },
   {
     id: "2jwkAPswmuk",
+    thumb: "/reel/shorts/2jwkAPswmuk.webp",
     title: "They Created A Monster 💀 #shorts",
     kind: "short",
   },
   {
     id: "gW8NMGo72TI",
+    thumb: "/reel/shorts/gW8NMGo72TI.webp",
     title: "Hannah Wells Aura 🥶🔥 #shorts #edit",
     kind: "short",
   },

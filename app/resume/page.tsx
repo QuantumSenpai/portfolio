@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import { aboutSection, email, experiences, githubSection, socials } from "@/lib/data";
 import { Nav } from "@/components/nav";
+import { canonical } from "@/lib/seo";
 import { Footer } from "@/components/footer";
 
-export const metadata: Metadata = { title: "Resume — Krishnendu Adak" };
+const title = "Résumé · Krishnendu Adak";
+const description = "Education, research, and post-production experience of Krishnendu Adak.";
+
+export const metadata: Metadata = {
+  title, description, alternates: { canonical: canonical("/resume") },
+  openGraph: { title, description, url: canonical("/resume"), images: [canonical("/opengraph-image")] },
+  twitter: { card: "summary_large_image", title, description, images: [canonical("/opengraph-image")] },
+};
 
 export default function ResumePage() {
   return (

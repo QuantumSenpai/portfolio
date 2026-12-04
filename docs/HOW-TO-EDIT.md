@@ -162,18 +162,20 @@ puts the entry in the horizontal 9:16 rail, `kind: "video"` in the 16:9 grid.
 - 10 submissions per day
 - 25 submissions per day across every visitor (protects the Formspree quota)
 
-The counters live in Upstash Redis when `UPSTASH_REDIS_REST_URL` and
-`UPSTASH_REDIS_REST_TOKEN` are set; otherwise they fall back to an in-memory
-map that is cleared when the server restarts.
+Set both Upstash Redis variables to share counters across server instances.
+An unavailable or partially configured Redis connection returns a temporary
+error. With both variables absent, each server process keeps its own counters
+until it restarts. On Vercel the endpoint uses the platform-provided client IP.
+Other environments use one shared client bucket.
 
 ## Contact endpoint
 
-`app/api/contact/route.ts` rejects bodies over 10KB, requires the consent flag,
-ignores submissions sent less than 3 seconds after the page loaded, requires
-the `Origin`/`Referer` host to match the request host (or `SITE_URL`), checks
+`app/api/contact/route.ts` checks the full origin before reading the JSON body
+and enforces a 10 KiB byte limit as it reads. It requires the consent flag,
+ignores submissions sent less than 3 seconds after the page loaded, checks
 that the service is one of the allowed options, and validates name, email and
-message lengths. A filled honeypot field is answered with a fake success and
-nothing is sent to Formspree.
+message lengths. A filled honeypot returns success without sending a message.
+Requests to Formspree time out after eight seconds.
 
 ## Environment variables
 
@@ -182,7 +184,8 @@ nothing is sent to Formspree.
 it the contribution calendar shows an unavailable state.
 `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` — optional, enable the
 shared rate limiter.
-`SITE_URL` — the public origin, used for metadata, robots.txt and sitemap.xml.
+`SITE_URL` — an optional allowed origin for contact form submissions.
+The canonical public origin for metadata and crawling is set in `lib/seo.ts`.
 
 ## Data validation
 

@@ -1,0 +1,15 @@
+# Homepage motion map
+
+| Moment | Lead and overlap | Settle |
+| --- | --- | --- |
+| First unanchored visit | The original Kisu mark grows on a blue field. The aperture starts at 520 ms. The two name lines follow at 680 and 745 ms. | The opening clears at 1280 ms. The subtitle uses the soft-focus word stagger from React Bits Blur Text. Repeat, deep-linked, and reduced-motion visits go straight to the page. |
+| Hero to work | The portrait moves with the page. The title introduces an image-free project index with Kamui Cloud open. | Native disclosure closes the active project when another opens. Hover adds a short underline and the icon changes with its expanded state. |
+| Section notes | Caveat lettering wipes in from left to right as each note enters view. The arrow starts drawing as the text finishes. | The existing text stays readable without JavaScript or with motion disabled. |
+| Brand ring | React Bits Circular Text orbits the Kisu mark. Pointer hover changes speed, and dragging can add inertia. | The frame loop pauses offscreen or when the tab is hidden. Reduced motion and the site preference make the mark static. |
+| Tech stack | Two identical logo rows move as a single continuous strip. | Hover, keyboard focus, and offscreen visibility stop the movement. The motion preference and reduced motion use a static, horizontally scrollable row. |
+| Experience | The accent line fills toward the last date as the timeline crosses the reading position. Research and role details open and close at their measured height. | The timeline and native disclosures remain available with motion disabled. |
+| Achievements and reel | Bento photos reveal their titles and categories on hover or focus. A preview moves in at the bottom of the page, with the image and its full details. | Touch layouts keep the labels visible. The preview restores focus on close. The gallery leads into the featured edits and portrait Shorts rail. |
+| Theme | The current viewport crossfades when changing themes. | Browsers without view transitions ease their surface colors. Reduced motion switches immediately. |
+| Contact | The form sits on a contrasting panel. A small handwritten prompt connects the headline to its fields. | The form keeps the same validation and consent flow. Focus and reduced-motion settings remain available. |
+
+Wheel, trackpad, touch, and keyboard scrolling use browser-native behavior. In-page links use the browser’s smooth scroll when motion is enabled. The experience line updates only near its section, and project, archive, and role disclosures animate to their measured heights. [React Bits Circular Text](https://reactbits.dev/text-animations/circular-text) · [React Bits Blur Text](https://reactbits.dev/text-animations/blur-text) · [21st Interactive Accordion](https://21st.dev/%40jatin-yadav05/components/interactive-accordion) · [21st Logo Marquee](https://21st.dev/@ddoemonn/components/logo-marquee)

@@ -31,7 +31,7 @@ export function ProjectMedia({ project }: { project: Project }) {
 export function ProjectLinks({ project, caseLink = true }: { project: Project; caseLink?: boolean }) {
   return (
     <div className="actions project-links">
-      {caseLink && <Link className="text-link" href={`/work/${project.slug}`}>Case study <ArrowRight /></Link>}
+      {caseLink && <Link prefetch={false} className="text-link" href={`/work/${project.slug}`}>Case study <ArrowRight /></Link>}
       {project.repoUrl && <a className="text-link" href={project.repoUrl}>Repository <ArrowUpRight /></a>}
       {project.distribution?.map(({ label, url }) => <a key={url} className="text-link" href={url}>{label} <ArrowUpRight /></a>)}
       {project.liveUrl && <a className="text-link" href={project.liveUrl}>{project.slug === "orbit" ? "Hosted preview" : "Live demo"} <ArrowUpRight /></a>}

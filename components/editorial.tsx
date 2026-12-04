@@ -1,90 +1,114 @@
-import { Signature } from "./monogram";
 import Link from "next/link";
 import Image from "next/image";
-import { techIndex } from "@/lib/technology";
-import { ArrowRight } from "lucide-react";
-import { aboutSection, experiences, projects } from "@/lib/data";
+import { ArrowUpRight, BrainCircuit, Cloud, Film, GraduationCap, MessageSquareText, Play } from "lucide-react";
+import { aboutSection, experiences } from "@/lib/data";
+import { technologyGroups, technologyLinks } from "@/lib/technology";
+import type { PortfolioProject } from "@/lib/portfolio-content";
+import { Signature } from "./monogram";
+import { HandNote } from "./hand-note";
+import { ExperienceTimeline } from "./experience-motion";
+import { AnimatedDetails } from "./animated-details";
 
-const expertise = [
-  ["Software Engineering", "Full-stack applications, API design, and interfaces that make complex workflows easier to use."],
-  ["AI and Machine Learning", "Applied classification, explainable scoring, and the services that put models to work."],
-  ["Cybersecurity", "An interest in application security, access control, and the boundaries between services."],
-  ["Cloud Infrastructure", "Self-hosted storage and compute, deployment tooling, and local-first infrastructure."],
-  ["Distributed Systems", "Exploring scheduling and coordination across machines that can join and leave a cluster."],
-  ["Developer Tooling", "Command-line interfaces and small utilities that reduce friction in everyday workflows."],
-];
+const recentProjects = [
+  { summary: "Local-network compute", mark: "/work/kamui-mark.webp", slug: "kamui-cloud" },
+  { summary: "Browser-local workspace", mark: "/work/orbit.svg", slug: "orbit" },
+] as const;
+
+const topicIcons = { text: MessageSquareText, brain: BrainCircuit, cloud: Cloud };
+
+export function AboutChapter({ projects }: { projects: PortfolioProject[] }) {
+  const highlights = recentProjects.flatMap(item => {
+    const project = projects.find(project => project.slug === item.slug && project.featured);
+    return project ? [{ ...item, title: project.title }] : [];
+  });
+  return (
+    <section id="about" tabIndex={-1} className="about-panel" aria-labelledby="about-title">
+      <div className="shell editorial-layout">
+        <div className="about-aside">
+          <div className="chapter-lockup"><h2 id="about-title" className="chapter-title">About<span>.</span></h2>
+            <HandNote arrow>From West Bengal, India</HandNote>
+          </div>
+          {highlights.length > 0 && <div className="about-projects" id="building">
+            <h3>Recent builds</h3>
+            {highlights.map(project => (
+              <Link href={`/work/${project.slug}`} prefetch={false} key={project.slug}>
+                <Image src={project.mark} alt="" width={38} height={38} />
+                <span><strong>{project.title}</strong><small>{project.summary}</small></span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>}
+          <div className="about-education">
+            <GraduationCap size={20} aria-hidden="true" />
+            <div><h3>Education</h3><p>{aboutSection.education.line}</p></div>
+          </div>
+        </div>
+        <div className="about-copy">
+          <p>I’m Krishnendu Adak, a developer and video editor from West Bengal, India. I publish my work as Kisu and Kyzenn.</p>
+          <p>I build full-stack applications, work on applied machine learning, and make tools for developers. I also edit video and design motion graphics.</p>
+          <div className="about-signoff"><Signature /><Link className="home-action" prefetch={false} href="/resume">View résumé <ArrowUpRight aria-hidden="true" /></Link></div>
+        </div>
+        <section className="about-toolkit" id="expertise" tabIndex={-1} aria-label="Technology stack">
+          <div id="technology-index">
+            <div className="toolkit-groups" id="skills">
+              {technologyGroups.map(({ label, tools }) => (
+                <div className="toolkit-group" data-scroll-reveal key={label}>
+                  <h3>{label}</h3>
+                  <ul aria-label={label}>
+                    {tools.map(([name, icon]) => {
+                      const TopicIcon = topicIcons[icon as keyof typeof topicIcons];
+                      return (
+                        <li key={name}>
+                          <a href={technologyLinks[name]} target="_blank" rel="noopener noreferrer">
+                            {TopicIcon
+                              ? <TopicIcon className="toolkit-mark" aria-hidden="true" />
+                              : <Image className="toolkit-mark" src={`/technology/${icon}`} alt="" width={21} height={21} />}
+                            {name}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
 
 export function EditorialSections() {
-  const building = projects.filter(({ slug }) => slug === "kamui-cloud" || slug === "orbit");
   return (
-    <>
-      <section id="about" tabIndex={-1} className="section about-panel" aria-labelledby="about-title">
-        <div className="shell about-layout">
-          <div className="about-copy">
-            <p className="eyebrow">A little about me</p>
-            <h2 id="about-title">Hi, I’m Kisu.</h2>
-            <p>I’m Krishnendu Adak, a B.Tech Computer Science and Engineering student at Adamas University in Barasat. I publish work as Kyzenn.</p>
-            <p>I build software and developer tools while exploring AI/ML, cloud computing, and distributed systems. When I’m away from the code editor, I make motion designs and video edits.</p>
-            <p>I learn best by making something someone can try, then improving it after watching them use it.</p>
-            <Signature />
-          </div>
-          <figure className="about-portrait">
-            <Image src={aboutSection.portrait.src} alt={aboutSection.portrait.alt} width={600} height={600} sizes="(max-width:760px) 70vw, 365px" />
-            <figcaption>Krishnendu Adak · West Bengal, India</figcaption>
-          </figure>
+    <section id="experience" tabIndex={-1} className="experience-panel" aria-labelledby="experience-title">
+      <div className="shell editorial-layout">
+        <div className="chapter-lockup"><h2 id="experience-title" className="chapter-title">Experience<span>.</span></h2>
+          <HandNote arrow>Research &amp; video production</HandNote>
         </div>
-      </section>
-      <section id="expertise" tabIndex={-1} className="shell section editorial-split" aria-labelledby="expertise-title">
-        <div><p className="eyebrow">Areas of practice</p><h2 id="expertise-title">Engineering<br />expertise</h2></div>
-        <ol className="expertise-list" id="skills">
-          {expertise.map(([title, description], index) => (
-            <li key={title}><span className="tech">{String(index + 1).padStart(2, "0")}</span><details><summary>{title}</summary><p>{description}</p></details></li>
-          ))}
-        </ol>
-      </section>
-      <div className="shell technology-index" id="technology-index">
-        <details>
-          <summary>Complete technology index</summary>
-          <div className="technology-index-grid">
-            {techIndex.map(({ name, groups }) => (
-              <section key={name}>
-                <h3>{name}</h3>
-                <dl>{groups.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items}</dd></div>)}</dl>
-              </section>
-            ))}
-          </div>
-        </details>
-      </div>
-      <section id="experience" tabIndex={-1} className="section journey-panel" aria-labelledby="journey-title">
-        <div className="shell editorial-split">
-          <div><p className="eyebrow">The journey so far</p><h2 id="journey-title">Experience<br />&amp; education</h2></div>
-          <ol className="timeline">
-            <li><p className="tech">2026–2028</p><h3>Adamas University</h3><p>{aboutSection.education.line.split(", ")[0]} · Barasat</p></li>
-            <li><p className="tech">2026</p><h3>Smart India Hackathon project</h3><p>Frontend development for the DESILFHURIZERS project.</p><Link className="text-link" href="/work/desulpherisers-site">Project record <ArrowRight /></Link></li>
-            {experiences.map((item) => (
-              <li id={item.id} key={item.id}>
-                <p className="tech">{item.dates}</p><h3>{item.role}</h3><p>{item.org}{item.location && ` · ${item.location}`}</p>
-                <details><summary>Role details</summary>{item.summary && <p>{item.summary}</p>}<ul>{item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></details>
-              </li>
-            ))}
-
-          </ol>
-        </div>
-      </section>
-      <section id="building" className="shell section" aria-labelledby="building-title">
-        <div className="section-head"><div><p className="eyebrow">From my notebook</p><h2 id="building-title">Currently building</h2></div></div>
-        <ul className="journal-list">
-          {building.map((project) => (
-            <li key={project.slug}>
-              <Link href={`/work/${project.slug}`}>
-                <strong>{project.title}</strong>
-                <span>{project.slug === "kamui-cloud" ? "Local-network compute and node coordination" : "Browser-local workspace and résumé tooling"}</span>
-                <span className="tech">{project.status}</span><ArrowRight />
-              </Link>
+        <ExperienceTimeline>
+          {experiences.map((item) => (
+            <li id={item.id} key={item.id}>
+              <span className="timeline-mark">
+                {item.id === "nit-durgapur"
+                  ? <Image src="/journey/nit-durgapur-emblem.webp" alt="" width={36} height={36} />
+                  : item.id === "investor-insights" ? <Play size={17} aria-hidden="true" /> : <Film size={17} aria-hidden="true" />}
+              </span>
+              <p className="timeline-date">{item.dates}</p>
+              <h3>{item.role}</h3>
+              <p>{item.org}{item.location && ` · ${item.location}`}</p>
+              <AnimatedDetails className="editorial-details" id={item.id === "nit-durgapur" ? "research" : undefined}
+                summary={item.id === "nit-durgapur" ? "Research details" : "Role details"}>
+                <div className="experience-detail-body">
+                {item.summary && <p>{item.summary}</p>}
+                <ul>{item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
+                {item.id === "nit-durgapur" && <Link prefetch={false} className="home-action" href="/work/alzheimers-mri-classifier">Research case study <ArrowUpRight aria-hidden="true" /></Link>}
+                </div>
+              </AnimatedDetails>
             </li>
           ))}
-        </ul>
-      </section>
-    </>
+        </ExperienceTimeline>
+      </div>
+    </section>
   );
 }

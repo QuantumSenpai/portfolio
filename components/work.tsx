@@ -1,41 +1,68 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { exhibitionOrder, projects, reposSection } from "@/lib/data";
-import { ProjectFolders } from "./project-folders";
-import { ProjectLinks, ProjectMedia } from "./project-media";
-import { ProjectPreview } from "./project-preview";
+import Link from "next/link";
+import { ArrowUpRight, Minus, Plus } from "lucide-react";
+import { projects as seedProjects } from "@/lib/data";
+import type { PortfolioProject } from "@/lib/portfolio-content";
+import { HandNote } from "./hand-note";
+import { TechnologyStrip } from "./technology-strip";
+import { AnimatedDetails } from "./animated-details";
 
-const exhibits = exhibitionOrder.flatMap((slug) => projects.filter((project) => project.slug === slug));
+const descriptions: Record<string, string> = {
+  fraudlens: "A fraud screening gateway that uses transaction rules and model scores to approve, review, or block test payments.",
+  pagesift: "A browser overlay for inspecting pages and extracting content locally, with optional bring-your-own-key AI.",
+  "desulpherisers-site": "A 3D website for a passive wristband dosimeter that detects hydrogen sulfide exposure.",
+};
 
-export function Work() {
-  const archive = projects.filter((project) => !exhibits.includes(project));
+function ProjectRow({ project, open = false }: { project: PortfolioProject; open?: boolean }) {
+  const { slug, title, tags, repoUrl, featured } = project;
+  const seedDescription = seedProjects.find(item => item.slug === slug)?.description;
+  const description = project.description === seedDescription ? descriptions[slug] ?? project.description : project.description;
+  const github = repoUrl && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i.test(repoUrl) ? repoUrl : undefined;
+
   return (
-    <section className="shell section" id="work" tabIndex={-1} aria-labelledby="work-title">
-      <div className="section-head gallery-heading">
-        <div>
-          <p className="eyebrow">The project collection</p>
-          <h2 id="work-title">Things I’ve been building.</h2>
-          <p>Open a folder for the idea, how it works, and where it stands.</p>
+    <li id={slug}>
+      <AnimatedDetails className="project-entry" name="portfolio-project" initiallyOpen={open} summary={<>
+          <h3>{title}</h3>
+          <span className="project-indicator" aria-hidden="true"><Plus /><Minus /></span>
+        </>}>
+        <div className="project-detail">
+          <div>
+            <p>{description}</p>
+            {!!tags.length && <ul className="project-stack">{tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
+          </div>
+          <div className="project-links-inline">
+            {featured && <Link className="home-action" prefetch={false} href={`/work/${slug}`}>Case study <ArrowUpRight aria-hidden="true" /></Link>}
+            {github && <a className="project-source" href={github} aria-label={`${title} on GitHub`}>GitHub <ArrowUpRight aria-hidden="true" /></a>}
+          </div>
         </div>
-        <a href="#project-archive" className="text-link">Project archive <ArrowDown /></a>
+      </AnimatedDetails>
+    </li>
+  );
+}
+
+export function Work({ projects }: { projects: PortfolioProject[] }) {
+  const selected = projects.filter(project => project.selected);
+  const rest = projects.filter(project => !project.selected);
+  const flagship = selected.find(project => project.slug === "kamui-cloud") ?? selected[0];
+  const ordered = flagship ? [flagship, ...selected.filter(project => project !== flagship)] : selected;
+
+  return (
+    <section className="selected-projects" id="work" tabIndex={-1} aria-labelledby="work-title">
+      <div className="shell">
+        <header className="work-lead">
+          <div className="chapter-lockup">
+            <h2 className="chapter-title" id="work-title">Selected work<span>.</span></h2>
+            <HandNote arrow>Open a project to see how it works.</HandNote>
+          </div>
+        </header>
+        {!projects.length && <p>Projects are currently unavailable.</p>}
+        {!!ordered.length && <ul className="project-accordion">{ordered.map(project => <ProjectRow key={project.slug} project={project} open={project === flagship} />)}</ul>}
+        {!!rest.length && (
+          <AnimatedDetails className="project-archive" id="project-archive" summary="More projects">
+            <ul className="project-accordion">{rest.map(project => <ProjectRow key={project.slug} project={project} />)}</ul>
+          </AnimatedDetails>
+        )}
       </div>
-      <ProjectFolders projects={exhibits} media={exhibits.map((project) => <ProjectMedia key={project.slug} project={project} />)} />
-      <details className="project-archive" id="project-archive">
-        <summary>Project archive and repositories</summary>
-        <div id="all-projects">
-          <h3 className="archive-heading">Featured case studies</h3>
-          <ul className="repo-list">
-            {exhibits.map((project) => <li key={project.slug}><a className="text-link" href={`/work/${project.slug}`}>{project.title} <ArrowUpRight /></a></li>)}
-          </ul>
-        </div>
-        <ul className="archive-list">
-          {archive.map((project) => <li key={project.slug}><div><h3>{project.title}</h3><p>{project.description}</p><p className="tech">{[project.status, ...project.tags].filter(Boolean).join(" / ")}</p></div>{project.preview && <details className="archive-preview"><summary>{project.preview.label}</summary><ProjectPreview preview={project.preview} poster={project.image} autoplay={false} /></details>}<ProjectLinks project={project} caseLink={project.featured} /></li>)}
-        </ul>
-        <h3 className="archive-heading">{reposSection.heading}</h3>
-        <ul className="repo-list">
-          {reposSection.repos.map((repo) => <li key={repo.url}><a className="text-link" href={repo.url}>{repo.name} <ArrowUpRight /></a></li>)}
-        </ul>
-        <a className="text-link" href={reposSection.viewAllUrl}>{reposSection.viewAllLabel} <ArrowUpRight /></a>
-      </details>
+      <div id="technology"><TechnologyStrip /></div>
     </section>
   );
 }

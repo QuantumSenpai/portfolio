@@ -1,0 +1,8 @@
+.circular-text { position: relative; border-radius: 50%; text-align: center; line-height: 1; }
+.circular-text[data-draggable] { cursor: grab; touch-action: none; user-select: none; }
+.circular-text[data-dragging] { cursor: grabbing; }
+.circular-text__tilt, .circular-text__plane, .circular-text__ring, .circular-text__letter, .circular-text__center { position: absolute; inset: 0; }
+.circular-text__tilt { transform-style: preserve-3d; }
+.circular-text__letter { display: inline-block; white-space: pre; }
+.circular-text__line { position: absolute; inset: 1.48em; border: 1px solid currentColor; border-radius: 50%; pointer-events: none; }
+.circular-text__center { display: grid; place-items: center; pointer-events: none; }

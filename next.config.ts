@@ -5,8 +5,11 @@ const nextConfig: NextConfig = {
   compress: true,
   experimental: {
     optimizePackageImports: ["framer-motion"],
+    serverActions: { bodySizeLimit: "5mb" },
   },
   images: {
+    minimumCacheTTL: 86400,
+    qualities: [75, 85],
     remotePatterns: [
       { protocol: "https", hostname: "img.youtube.com" },
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
@@ -16,6 +19,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       {
         source: "/:path*",
         headers: [

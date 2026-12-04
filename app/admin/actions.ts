@@ -1,0 +1,197 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { headers } from "next/headers";
+import { redirect, notFound } from "next/navigation";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { cmsDatabase } from "@/lib/cms/db";
+import { hasOwnerSession } from "@/lib/cms/auth";
+import { blankDocument, editPath, isKind, isSlug, type CmsEntry } from "@/lib/cms/entries";
+import { normalizeUpload, putImage, removeImage } from "@/lib/cms/storage";
+import { portfolioCacheTag } from "@/lib/cms-public";
+import { galleryCategory, isGalleryCategory, type EntryKind } from "@/lib/portfolio-content";
+
+const value = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+const limited = (form: FormData, key: string, limit: number) => value(form, key).slice(0, limit);
+
+async function authorize() {
+  if (!(await hasOwnerSession(await headers()))) redirect("/admin/login");
+  return cmsDatabase()!;
+}
+
+function status(kind: EntryKind, slug: string, notice: string): never {
+  redirect(`${editPath(kind, slug)}?notice=${notice}`);
+}
+
+function refresh(kind: EntryKind, slug: string) {
+  revalidateTag(portfolioCacheTag);
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
+  if (kind === "project") {
+    revalidatePath(`/work/${slug}`);
+    revalidatePath(`/work/${slug}/opengraph-image`);
+  }
+}
+
+function link(value: string) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    return value.length <= 1000 && url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createEntry(form: FormData) {
+  const db = await authorize();
+  const kind = value(form, "kind");
+  const slug = value(form, "slug");
+  const title = limited(form, "title", 100);
+  if (!isKind(kind) || !isSlug(slug) || !title) redirect("/admin?notice=invalid");
+  let inserted = false;
+  try {
+    const result = await db.query(
+      `INSERT INTO portfolio_entry(kind,slug,position,draft)
+       VALUES ($1,$2,COALESCE((SELECT LEAST(MAX(position)+1,9999) FROM portfolio_entry WHERE kind=$1),0),$3::jsonb)
+       ON CONFLICT DO NOTHING`,
+      [kind, slug, JSON.stringify(blankDocument(title, kind))],
+    );
+    inserted = result.rowCount === 1;
+  } catch {
+    redirect("/admin?notice=retry");
+  }
+  if (!inserted) redirect("/admin?notice=duplicate");
+  status(kind, slug, "created");
+}
+
+export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {
+  const db = await authorize();
+  if (!isKind(kind) || !isSlug(slug)) notFound();
+  const action = value(form, "intent");
+  const revision = Number(value(form, "revision"));
+  if (!Number.isInteger(revision) || revision < 1) status(kind, slug, "invalid");
+  if (!["save", "publish", "unpublish"].includes(action)) status(kind, slug, "invalid");
+  if (action === "unpublish") {
+    const result = await db.query(
+      "UPDATE portfolio_entry SET published=NULL,published_position=NULL,revision=revision+1 WHERE kind=$1 AND slug=$2 AND revision=$3",
+      [kind, slug, revision],
+    ).catch(() => null);
+    if (!result) status(kind, slug, "retry");
+    if (!result.rowCount) status(kind, slug, "conflict");
+    refresh(kind, slug);
+    status(kind, slug, "unpublished");
+  }
+  const entry = (await db.query<CmsEntry>(
+    "SELECT * FROM portfolio_entry WHERE kind=$1 AND slug=$2 AND revision=$3", [kind, slug, revision],
+  ).catch(() => null))?.rows[0];
+  if (!entry) status(kind, slug, "conflict");
+
+  const position = Number(value(form, "position"));
+  const title = limited(form, "title", 100);
+  const description = limited(form, "description", 3000);
+  const liveUrl = link(value(form, "liveUrl"));
+  const sourceUrl = link(value(form, "sourceUrl"));
+  if (!title || !Number.isInteger(position) || position < 0 || position > 9999 || liveUrl === null || sourceUrl === null) status(kind, slug, "invalid");
+
+  const images = entry.draft.images.map((image, i) => ({
+    ...image, alt: limited(form, `alt-${i}`, 180), caption: limited(form, `caption-${i}`, 320),
+  }));
+  const cover = value(form, "cover");
+  if (cover && !images.some(image => image.src === cover)) status(kind, slug, "invalid");
+  if (action === "publish" && (!description || (kind === "gallery" && !images.length))) status(kind, slug, "incomplete");
+  const requestedCategory = value(form, "category");
+  if (kind === "gallery" && requestedCategory && !isGalleryCategory(requestedCategory)) status(kind, slug, "invalid");
+
+  const draft = {
+    title, description, images, cover, sourceUrl, liveUrl,
+    selected: kind === "project" && form.has("selected"),
+    caseStudy: kind === "project" && form.has("caseStudy"),
+    ...(kind === "gallery" && {
+      category: isGalleryCategory(requestedCategory) ? requestedCategory : galleryCategory(slug, entry.draft),
+    }),
+  };
+  const result = await db.query(
+    `UPDATE portfolio_entry SET draft=$4::jsonb, position=$5, revision=revision+1,
+      published=CASE WHEN $6 THEN $4::jsonb ELSE published END,
+      published_position=CASE WHEN $6 THEN $5 ELSE published_position END
+      WHERE kind=$1 AND slug=$2 AND revision=$3`,
+    [kind, slug, revision, JSON.stringify(draft), position, action === "publish"],
+  ).catch(() => null);
+  if (!result) status(kind, slug, "retry");
+  if (!result.rowCount) status(kind, slug, "conflict");
+  if (action === "publish") refresh(kind, slug);
+  status(kind, slug, action === "publish" ? "published" : "saved");
+}
+
+export async function reorderImage(kind: EntryKind, slug: string, form: FormData) {
+  const db = await authorize();
+  if (!isKind(kind) || !isSlug(slug)) notFound();
+  const revision = Number(value(form, "revision"));
+  const index = Number(value(form, "index"));
+  const direction = value(form, "direction");
+  if (!Number.isInteger(index) || !Number.isInteger(revision) || !["up", "down", "remove"].includes(direction)) status(kind, slug, "invalid");
+  const entry = (await db.query<CmsEntry>(
+    "SELECT * FROM portfolio_entry WHERE kind=$1 AND slug=$2 AND revision=$3", [kind, slug, revision],
+  ).catch(() => null))?.rows[0];
+  if (!entry) status(kind, slug, "conflict");
+
+  const images = [...entry.draft.images];
+  const target = index + (direction === "up" ? -1 : 1);
+  if (!images[index] || (direction !== "remove" && !images[target])) status(kind, slug, "invalid");
+  const [image] = images.splice(index, 1);
+  if (direction !== "remove") images.splice(target, 0, image);
+  const cover = images.some(item => item.src === entry.draft.cover) ? entry.draft.cover : images[0]?.src ?? "";
+  const result = await db.query(
+    "UPDATE portfolio_entry SET draft=$4::jsonb,revision=revision+1 WHERE kind=$1 AND slug=$2 AND revision=$3",
+    [kind, slug, revision, JSON.stringify({ ...entry.draft, images, cover })],
+  ).catch(() => null);
+  if (!result) status(kind, slug, "retry");
+  if (!result.rowCount) status(kind, slug, "conflict");
+  status(kind, slug, direction === "remove" ? "removed" : "ordered");
+}
+
+export async function uploadImage(kind: EntryKind, slug: string, form: FormData) {
+  const db = await authorize();
+  if (!isKind(kind) || !isSlug(slug)) notFound();
+  const revision = Number(value(form, "revision"));
+  const file = form.get("image");
+  if (!(file instanceof File) || !Number.isInteger(revision)) status(kind, slug, "file");
+  const normalized = await normalizeUpload(file).catch(() => null);
+  if (!normalized) status(kind, slug, "file");
+  const id = randomUUID();
+  const key = `portfolio/${id}.webp`;
+  const asset = {
+    src: `/api/media/${id}`, objectId: id, width: normalized.width, height: normalized.height,
+    alt: limited(form, "alt", 180), caption: limited(form, "caption", 320),
+  };
+
+  let notice = "retry";
+  try {
+    await putImage(key, normalized.bytes);
+    const result = await db.query<{ id: string }>(
+      `WITH changed AS (
+        UPDATE portfolio_entry
+        SET draft=jsonb_set(draft,'{images}',(draft->'images') || jsonb_build_array($4::jsonb)), revision=revision+1
+        WHERE kind=$1 AND slug=$2 AND revision=$3 AND jsonb_array_length(draft->'images')<16
+        RETURNING kind,slug
+      ) INSERT INTO portfolio_media(id,kind,slug,object_key)
+      SELECT $5,kind,slug,$6 FROM changed RETURNING id`,
+      [kind, slug, revision, JSON.stringify(asset), id, key],
+    );
+    notice = result.rowCount ? "uploaded" : "conflict";
+  } catch {
+    console.warn("[cms] Upload transaction could not be confirmed.");
+  }
+  if (notice !== "uploaded") {
+    try {
+      const existing = await db.query("SELECT 1 FROM portfolio_media WHERE id=$1", [id]);
+      if (existing.rowCount) notice = "uploaded";
+      else await removeImage(key);
+    } catch {
+      console.warn("[cms] An unconfirmed upload may require storage cleanup.");
+    }
+  }
+  status(kind, slug, notice);
+}

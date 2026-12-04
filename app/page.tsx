@@ -1,42 +1,46 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { getGithubActivity } from "@/lib/github";
-import { githubSection } from "@/lib/data";
+import { getPortfolio } from "@/lib/cms-public";
 import { Nav } from "@/components/nav";
 import { Hero } from "@/components/hero";
+import { PortfolioMotion } from "@/components/portfolio-motion";
 import { Work } from "@/components/work";
-import { EditorialSections } from "@/components/editorial";
+import { AboutChapter, EditorialSections } from "@/components/editorial";
 import { GitHubActivity } from "@/components/github-activity";
-import { Reel } from "@/components/reel";
 import { Contact } from "@/components/contact";
-import { RecoveredWork } from "@/components/recovered-work";
-import { PersonalArchive } from "@/components/personal-archive";
 import { Footer } from "@/components/footer";
+import { Reel } from "@/components/reel";
+import { Gallery } from "@/components/gallery";
+import { GithubChapter } from "@/components/portfolio-chapters";
+import { canonical, profileJsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = { alternates: { canonical: canonical("/") } };
+// Portfolio data is cached by tag. Render fresh HTML so the gallery follows publishing immediately.
+export const revalidate = 0;
 
 async function Activity() {
   const activity = await getGithubActivity();
-  return activity ? <GitHubActivity activity={activity} /> : (
-    <p className="contrib-unavailable">Contribution data is currently unavailable. <a className="text-link" href={githubSection.profileUrl}>View on GitHub</a></p>
-  );
+  return activity ? <GitHubActivity activity={activity} /> : <p className="github-fallback">Contribution data is currently unavailable. You can still view the calendar on GitHub.</p>;
 }
 
-export default function Home() {
+export default async function Home() {
+  const { projects, gallery } = await getPortfolio();
   return (
     <>
       <Nav home />
-      <main id="main" tabIndex={-1}>
+      <PortfolioMotion>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: profileJsonLd }} />
         <Hero />
-        <Work />
+        <Work projects={projects} />
+        <AboutChapter projects={projects} />
         <EditorialSections />
-        <RecoveredWork />
-        <section className="shell section contributions-panel" id="github" aria-labelledby="contributions-title">
-          <p className="eyebrow">Open-source activity</p><h2 id="contributions-title">A year on GitHub.</h2>
-          <Suspense fallback={<p>Loading contribution data…</p>}><Activity /></Suspense>
-        </section>
-        <PersonalArchive />
-        <div id="reel" className="recovered-reel"><Reel /></div>
+        <GithubChapter><Suspense fallback={<p className="github-fallback" role="status">Loading contribution data…</p>}><Activity /></Suspense></GithubChapter>
+        <Gallery entries={gallery} />
+        <div className="gallery-reel" id="reel" tabIndex={-1}><Reel /></div>
         <Contact />
-      </main>
-      <Footer />
+      </PortfolioMotion>
+      <Footer home />
     </>
   );
 }

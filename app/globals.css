@@ -123,16 +123,8 @@ h3 { font-weight: 535; letter-spacing: -.035em; line-height: 1.15; }
 @keyframes type-in { from { opacity: 0; translate: 0 8px; } }
 
 .technology-strip { border-block: 1px solid var(--line); background: var(--surface-2); padding-block: .35rem .6rem; }
-.technology-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.technology-heading h2 { font: 520 .72rem/1.4 var(--mono-face); letter-spacing: .08em; }
-.technology-actions { display: flex; align-items: center; gap: .6rem; }
-.technology-actions a { color: var(--ink-dim); font-size: .78rem; }
-.motion-button { width: 44px; padding: 0; }
 .technology-viewport { overflow: hidden; mask-image: linear-gradient(to right,transparent,#000 7%,#000 93%,transparent); }
-.technology-track { width: max-content; display: flex; animation: marquee 72s linear infinite; animation-play-state: paused; }
-.technology-strip[data-running="true"] .technology-track { animation-play-state: running; }
-.technology-strip:is(:hover,:focus-within) .technology-track { animation-play-state: paused; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+.technology-track { width: max-content; display: flex; gap: clamp(1.1rem, 2.5vw, 2rem); will-change: transform; }
 .technology-group { display: flex; flex: none; align-items: center; }
 .technology-group li { display: flex; gap: .55rem; align-items: center; padding: .65rem clamp(1.1rem,2vw,2rem); color: var(--ink-dim); font-size: .875rem; white-space: nowrap; }
 .technology-group li:hover { color: var(--accent); }

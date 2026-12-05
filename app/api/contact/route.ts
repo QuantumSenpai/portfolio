@@ -108,9 +108,9 @@ export async function POST(request: Request) {
     });
   }
 
-  const formId = process.env.FORMSPREE_FORM_ID;
-  if (!formId || !/^[A-Za-z0-9_-]+$/.test(formId)) {
-    console.error("[contact] FORMSPREE_FORM_ID is missing or invalid");
+  const formId = process.env.FORMSPREE_FORM_ID?.trim();
+  if (!formId) {
+    console.error("[contact] FORMSPREE_FORM_ID is missing");
     return fail(500, contactForm.errors.sendFailed);
   }
 

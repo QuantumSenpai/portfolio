@@ -69,7 +69,7 @@ export function TechnologyStrip() {
   const marks = marqueeTools.map(([name, asset]) => (
     <li key={asset}>
       <span className="technology-logo" aria-hidden="true" style={{ maskImage: `url(/technology/${asset}.svg)` }} />
-      <span>{name}</span>
+      <span className="technology-name">{name}</span>
     </li>
   ));
 

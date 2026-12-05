@@ -127,9 +127,10 @@ h3 { font-weight: 535; letter-spacing: -.035em; line-height: 1.15; }
 .technology-viewport { display: flex; overflow: hidden; mask-image: linear-gradient(to right,transparent,#000 7%,#000 93%,transparent); }
 .technology-track { flex: 0 0 auto; display: flex; gap: clamp(1.1rem, 2.5vw, 2rem); will-change: transform; }
 .technology-group { display: flex; flex: none; align-items: center; }
-.technology-group li { display: flex; gap: .55rem; align-items: center; padding: .65rem clamp(1.1rem,2vw,2rem); color: var(--ink-dim); font-size: .875rem; white-space: nowrap; }
-.technology-group li:hover { color: var(--accent); }
-.technology-logo { display: inline-block; width: 21px; height: 21px; background: currentColor; mask: center/contain no-repeat; }
+.technology-group li { display: inline-flex; gap: .5rem; align-items: center; padding: .5rem clamp(1rem,2vw,1.75rem); color: var(--ink-dim); font-size: .85rem; white-space: nowrap; border-radius: .4rem; transition: background-color .15s, color .15s; }
+.technology-group li:hover { color: var(--accent); background: color-mix(in srgb, var(--accent), transparent 92%); }
+.technology-logo { flex: 0 0 20px; width: 20px; height: 20px; background: currentColor; mask: center/contain no-repeat; }
+.technology-name { line-height: 1; }
 
 .signature, .personal-signature { display: inline-block; color: var(--accent); }
 .about-panel, .journey-panel { background: var(--surface-2); border-block: 1px solid var(--line); }

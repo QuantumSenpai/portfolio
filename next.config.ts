@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  // Chromium discovers the admin manifest only when its link is inside the head.
+  htmlLimitedBots: /.*/,
   experimental: {
     optimizePackageImports: ["framer-motion"],
     serverActions: { bodySizeLimit: "5mb" },
@@ -19,7 +21,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/admin/:path*", headers: [
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Cache-Control", value: "private, no-store" },
+      ] },
+      { source: "/admin/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/admin" }] },
       {
         source: "/:path*",
         headers: [

@@ -16,3 +16,12 @@ CREATE TABLE IF NOT EXISTS portfolio_media (
   object_key text NOT NULL UNIQUE,
   FOREIGN KEY (kind, slug) REFERENCES portfolio_entry (kind, slug)
 );
+
+ALTER TABLE portfolio_media ADD COLUMN IF NOT EXISTS provider text NOT NULL DEFAULT 's3'
+  CHECK (provider IN ('s3', 'database', 'cloudinary'));
+ALTER TABLE portfolio_media ADD COLUMN IF NOT EXISTS image_bytes bytea;
+
+CREATE TABLE IF NOT EXISTS portfolio_settings (
+  id boolean PRIMARY KEY DEFAULT true CHECK (id),
+  github_repository text NOT NULL
+);

@@ -50,7 +50,7 @@ export function Work({ projects }: { projects: PortfolioProject[] }) {
       <div className="shell">
         <header className="work-lead">
           <div className="chapter-lockup">
-            <h2 className="chapter-title" id="work-title">Selected work<span>.</span></h2>
+            <h2 className="chapter-title" id="work-title" data-scroll-wipe>Selected work<span>.</span></h2>
             <HandNote arrow>Open a project to see how it works.</HandNote>
           </div>
         </header>

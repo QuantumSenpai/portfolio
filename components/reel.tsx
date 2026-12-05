@@ -26,7 +26,7 @@ export function Reel() {
     <section className="shell reel-shell" aria-labelledby="reel-title">
       <div className="reel-heading">
         <div className="chapter-lockup">
-          <h2 className="chapter-title" id="reel-title">Reel &amp; videos<span>.</span></h2>
+          <h2 className="chapter-title" id="reel-title" data-scroll-wipe>Reel &amp; videos<span>.</span></h2>
           <HandNote arrow>A few cuts from the timeline</HandNote>
         </div>
         <a className="home-action" href={reelSection.channelUrl}>YouTube <ArrowUpRight aria-hidden="true" /></a>

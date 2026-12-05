@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Maximize2, X } from "lucide-react";
+import { ArrowUpRight, FileBadge, Maximize2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { entryCover, galleryCategories, galleryCategory, type GalleryCategory, type MediaAsset, type PublishedEntry } from "@/lib/portfolio-content";
 import { HandNote } from "./hand-note";
@@ -10,20 +10,13 @@ import { useMotionPaused } from "./motion-settings";
 const filters = { all: "All", ...galleryCategories };
 const categoryIds = Object.keys(filters) as (keyof typeof filters)[];
 
-const certificate = {
-  src: "/journey/vbyld-participation.webp",
-  width: 1400,
-  height: 1113,
-  alt: "Viksit Bharat Young Leaders Dialogue certificate of participation",
-  caption: "MY Bharat online quiz participation · 17 September 2026.",
-};
-
 type GalleryFrame = {
   slug: string;
   category: GalleryCategory;
   title: string;
   description: string;
-  cover: MediaAsset;
+  cover?: MediaAsset;
+  credentialUrl?: string;
   extra: MediaAsset[];
 };
 
@@ -63,23 +56,16 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
   const frames = entries.flatMap<GalleryFrame>(({ slug, document }) => {
     const images = document.images.filter(image => !/^\/(work|covers)\//.test(image.src));
     const cover = entryCover({ ...document, images });
-    if (!cover) return [];
+    if (!cover && !document.credentialUrl) return [];
     return [{
       slug,
       title: document.title,
       category: galleryCategory(slug, document),
       description: document.description,
       cover,
-      extra: images.filter(image => image.src !== cover.src),
+      credentialUrl: document.credentialUrl,
+      extra: images.filter(image => image.src !== cover?.src),
     }];
-  });
-  frames.push({
-    slug: "certificates",
-    category: "certificates",
-    title: "Viksit Bharat Young Leaders Dialogue",
-    description: certificate.caption,
-    cover: certificate,
-    extra: [],
   });
   const visible = frames.filter(frame => filter === "all" || frame.category === filter);
 
@@ -88,7 +74,7 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
       <div className="shell" id="notebook">
         <header className="gallery-heading" id="memories">
           <div className="chapter-lockup" id="achievements">
-            <h2 id="gallery-title" className="chapter-title">Achievements<span>.</span></h2>
+            <h2 id="gallery-title" className="chapter-title chapter-outline" data-scroll-wipe>Achievements<span>.</span></h2>
             <HandNote arrow className="gallery-note">+ a little gallery</HandNote>
           </div>
         </header>
@@ -104,11 +90,12 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
         <div className="gallery-layout">
           {visible.map((frame, index) => (
             <article className={frame.category === "certificates" ? "gallery-frame certificate-frame" : "gallery-frame"}
-              id={frame.cover.src === certificate.src ? "certificates" : undefined} key={frame.slug}>
-              <button type="button" className="gallery-tile" aria-haspopup="dialog"
+              id={frame.slug === "certificates" ? "certificates" : undefined} key={frame.slug}>
+              <button type="button" className={`gallery-tile${frame.cover ? "" : " gallery-document"}`} aria-haspopup="dialog"
                 aria-label={`Preview ${frame.title}`} onClick={event => openPreview(frame, event.currentTarget)}>
-                <Image src={frame.cover.src} alt="" fill unoptimized={Boolean(frame.cover.objectId)}
+                {frame.cover ? <Image src={frame.cover.src} alt="" fill unoptimized={Boolean(frame.cover.objectId)}
                   sizes={index === 0 ? "(max-width: 920px) 92vw, 62vw" : "(max-width: 550px) 92vw, (max-width: 920px) 45vw, 31vw"} />
+                  : <FileBadge className="gallery-document-icon" size={56} strokeWidth={1.15} aria-hidden="true" />}
                 <span className="gallery-tile-label">
                   <small>{galleryCategories[frame.category]}</small>
                   <strong>{frame.title}</strong>
@@ -142,13 +129,14 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
           </button>
         </div>
         {active && <div className="gallery-preview-content">
-          <figure>
+          {active.cover && <figure>
             <Image src={active.cover.src} alt={active.cover.alt}
               width={active.cover.width} height={active.cover.height} unoptimized={Boolean(active.cover.objectId)}
               sizes="(max-width: 640px) 90vw, 510px" />
             {active.cover.caption && active.cover.caption !== active.description && <figcaption>{active.cover.caption}</figcaption>}
-          </figure>
+          </figure>}
           {active.description && <p>{active.description}</p>}
+          {active.credentialUrl && <a className="home-action" href={active.credentialUrl}>Open file on Google Drive <ArrowUpRight size={16} aria-hidden="true" /></a>}
           {active.extra.map(item => (
             <figure key={item.src}>
               <Image src={item.src} alt={item.alt} width={item.width} height={item.height}

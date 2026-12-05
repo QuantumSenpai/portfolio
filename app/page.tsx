@@ -12,8 +12,8 @@ import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
 import { Reel } from "@/components/reel";
 import { Gallery } from "@/components/gallery";
-import { GithubChapter } from "@/components/portfolio-chapters";
-import { canonical, profileJsonLd } from "@/lib/seo";
+import { CurrentRepository, GithubChapter } from "@/components/portfolio-chapters";
+import { canonical, profileJsonLd, siteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = { alternates: { canonical: canonical("/") } };
 // Portfolio data is cached by tag. Render fresh HTML so the gallery follows publishing immediately.
@@ -31,11 +31,15 @@ export default async function Home() {
       <Nav home />
       <PortfolioMotion>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: profileJsonLd }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd }} />
         <Hero />
         <Work projects={projects} />
         <AboutChapter projects={projects} />
         <EditorialSections />
-        <GithubChapter><Suspense fallback={<p className="github-fallback" role="status">Loading contribution data…</p>}><Activity /></Suspense></GithubChapter>
+        <GithubChapter>
+          <Suspense fallback={null}><CurrentRepository /></Suspense>
+          <Suspense fallback={<p className="github-fallback" role="status">Loading contribution data…</p>}><Activity /></Suspense>
+        </GithubChapter>
         <Gallery entries={gallery} />
         <div className="gallery-reel" id="reel" tabIndex={-1}><Reel /></div>
         <Contact />

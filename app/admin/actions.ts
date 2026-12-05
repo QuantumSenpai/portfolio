@@ -7,7 +7,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { cmsDatabase } from "@/lib/cms/db";
 import { hasOwnerSession } from "@/lib/cms/auth";
 import { blankDocument, editPath, isKind, isSlug, type CmsEntry } from "@/lib/cms/entries";
-import { normalizeUpload, putImage, removeImage } from "@/lib/cms/storage";
+import { hasS3Storage, maxImageBytes, normalizeUpload, putImage, removeImage } from "@/lib/cms/storage";
+import { hasCloudinaryStorage, putCloudinaryImage, removeCloudinaryImage } from "@/lib/cms/cloudinary";
+import { driveFile, importImage } from "@/lib/cms/media-links";
+import { getPublicRepository, repositoryName } from "@/lib/cms/repository";
 import { portfolioCacheTag } from "@/lib/cms-public";
 import { galleryCategory, isGalleryCategory, type EntryKind } from "@/lib/portfolio-content";
 
@@ -66,6 +69,25 @@ export async function createEntry(form: FormData) {
   status(kind, slug, "created");
 }
 
+export async function saveRepository(form: FormData) {
+  const db = await authorize();
+  const input = value(form, "repository");
+  const name = repositoryName(input);
+  const repo = name ? await getPublicRepository(name, true) : null;
+  if (input && !repo) redirect("/admin?notice=repository#integration");
+  try {
+    await db.query(
+      `INSERT INTO portfolio_settings (id,github_repository) VALUES (true,$1)
+       ON CONFLICT (id) DO UPDATE SET github_repository=EXCLUDED.github_repository`, [repo?.name ?? ""],
+    );
+  } catch {
+    redirect("/admin?notice=retry#integration");
+  }
+  revalidateTag("current-github-repository");
+  revalidatePath("/");
+  redirect("/admin?notice=repository-saved#integration");
+}
+
 export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {
   const db = await authorize();
   if (!isKind(kind) || !isSlug(slug)) notFound();
@@ -93,14 +115,16 @@ export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {
   const description = limited(form, "description", 3000);
   const liveUrl = link(value(form, "liveUrl"));
   const sourceUrl = link(value(form, "sourceUrl"));
-  if (!title || !Number.isInteger(position) || position < 0 || position > 9999 || liveUrl === null || sourceUrl === null) status(kind, slug, "invalid");
+  const credential = kind === "gallery" ? value(form, "credentialUrl") : "";
+  const credentialUrl = credential ? driveFile(credential)?.view : "";
+  if (!title || !Number.isInteger(position) || position < 0 || position > 9999 || liveUrl === null || sourceUrl === null || credentialUrl === undefined) status(kind, slug, "invalid");
 
   const images = entry.draft.images.map((image, i) => ({
     ...image, alt: limited(form, `alt-${i}`, 180), caption: limited(form, `caption-${i}`, 320),
   }));
   const cover = value(form, "cover");
   if (cover && !images.some(image => image.src === cover)) status(kind, slug, "invalid");
-  if (action === "publish" && (!description || (kind === "gallery" && !images.length))) status(kind, slug, "incomplete");
+  if (action === "publish" && (!description || (kind === "gallery" && !images.length && !credentialUrl))) status(kind, slug, "incomplete");
   const requestedCategory = value(form, "category");
   if (kind === "gallery" && requestedCategory && !isGalleryCategory(requestedCategory)) status(kind, slug, "invalid");
 
@@ -110,6 +134,7 @@ export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {
     caseStudy: kind === "project" && form.has("caseStudy"),
     ...(kind === "gallery" && {
       category: isGalleryCategory(requestedCategory) ? requestedCategory : galleryCategory(slug, entry.draft),
+      credentialUrl,
     }),
   };
   const result = await db.query(
@@ -157,11 +182,17 @@ export async function uploadImage(kind: EntryKind, slug: string, form: FormData)
   if (!isKind(kind) || !isSlug(slug)) notFound();
   const revision = Number(value(form, "revision"));
   const file = form.get("image");
-  if (!(file instanceof File) || !Number.isInteger(revision)) status(kind, slug, "file");
-  const normalized = await normalizeUpload(file).catch(() => null);
-  if (!normalized) status(kind, slug, "file");
+  const source = value(form, "imageUrl");
+  const hasFile = file instanceof File && file.size > 0;
+  if (!Number.isInteger(revision) || revision < 1 || hasFile === Boolean(source)) status(kind, slug, "image-source");
+  if (hasFile && file.size > maxImageBytes) status(kind, slug, "file");
+  const bytes = hasFile ? await file.arrayBuffer() : await importImage(source).catch(() => null);
+  const normalized = bytes ? await normalizeUpload(bytes).catch(() => null) : null;
+  if (!normalized) status(kind, slug, source ? "image-link" : "file");
   const id = randomUUID();
-  const key = `portfolio/${id}.webp`;
+  const provider = value(form, "provider") === "cloudinary" ? "cloudinary" : hasS3Storage() ? "s3" : "database";
+  if (provider === "cloudinary" && !hasCloudinaryStorage()) status(kind, slug, "cloudinary");
+  const key = provider === "cloudinary" ? `portfolio/${id}` : `portfolio/${id}.webp`;
   const asset = {
     src: `/api/media/${id}`, objectId: id, width: normalized.width, height: normalized.height,
     alt: limited(form, "alt", 180), caption: limited(form, "caption", 320),
@@ -169,25 +200,27 @@ export async function uploadImage(kind: EntryKind, slug: string, form: FormData)
 
   let notice = "retry";
   try {
-    await putImage(key, normalized.bytes);
+    if (provider === "s3") await putImage(key, normalized.bytes);
+    if (provider === "cloudinary") await putCloudinaryImage(key, normalized.bytes);
     const result = await db.query<{ id: string }>(
       `WITH changed AS (
         UPDATE portfolio_entry
         SET draft=jsonb_set(draft,'{images}',(draft->'images') || jsonb_build_array($4::jsonb)), revision=revision+1
         WHERE kind=$1 AND slug=$2 AND revision=$3 AND jsonb_array_length(draft->'images')<16
         RETURNING kind,slug
-      ) INSERT INTO portfolio_media(id,kind,slug,object_key)
-      SELECT $5,kind,slug,$6 FROM changed RETURNING id`,
-      [kind, slug, revision, JSON.stringify(asset), id, key],
+      ) INSERT INTO portfolio_media(id,kind,slug,object_key,provider,image_bytes)
+      SELECT $5,kind,slug,$6,$7,$8 FROM changed RETURNING id`,
+      [kind, slug, revision, JSON.stringify(asset), id, key, provider, provider === "database" ? normalized.bytes : null],
     );
     notice = result.rowCount ? "uploaded" : "conflict";
   } catch {
     console.warn("[cms] Upload transaction could not be confirmed.");
   }
-  if (notice !== "uploaded") {
+  if (notice !== "uploaded" && provider !== "database") {
     try {
       const existing = await db.query("SELECT 1 FROM portfolio_media WHERE id=$1", [id]);
       if (existing.rowCount) notice = "uploaded";
+      else if (provider === "cloudinary") await removeCloudinaryImage(key);
       else await removeImage(key);
     } catch {
       console.warn("[cms] An unconfirmed upload may require storage cleanup.");

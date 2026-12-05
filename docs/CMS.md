@@ -1,8 +1,8 @@
 # Portfolio CMS
 
-The local preview uses the `development` branch of the Neon `portfolio` project. It contains the imported Projects and Gallery entries and the existing owner account. The browser login supports toggling password visibility. The runtime keeps public sign-up disabled. Configure S3-compatible storage before uploading new media.
+Open `/admin` and sign in with the owner account. On a supported browser, use **Install app** to open Kisu Studio from your home screen or desktop. Editing and publishing require a network connection. The admin service worker does not cache drafts, credentials, or authenticated responses.
 
-For an application instance, put the branch’s pooled connection string in `PORTFOLIO_DATABASE_URL` using `.env.example` as a reference. Use a direct connection string for migrations. Configure a private bucket with a scoped S3 credential for gallery and case-study image uploads. `CMS_AUTH_URL` must match the app origin, with HTTPS outside loopback. Use a random secret of at least 32 characters and set `CMS_OWNER_EMAIL` to the authorized owner. The application uses Better Auth with PostgreSQL sessions.
+For an application instance, put the pooled connection string for a restricted runtime role in `PORTFOLIO_DATABASE_URL`. Use an owner role and a direct connection string for migrations. `CMS_AUTH_URL` must match the app origin, with HTTPS outside loopback. Use a random secret of at least 32 characters and set `CMS_OWNER_EMAIL` to the authorized owner. The application uses Better Auth with PostgreSQL sessions.
 
 Run `npm run cms:setup` with the environment loaded. For the first run, supply `CMS_BOOTSTRAP_PASSWORD` in that process only. Hosted setups retain the 14-character minimum. The loopback setup connected to a Unix socket accepts a local test password. The script migrates the database, seeds the verified bundled content and creates the owner account if absent. Subsequent runs preserve edits and the existing password. The browser sign-up endpoint stays disabled. In Node, an example with the environment in a local file is `node --env-file=.env.local --import tsx scripts/cms-setup.ts`.
 
@@ -10,7 +10,11 @@ Use `/admin` to create entries, set their numeric positions, add images and desc
 
 For Gallery entries, choose **Hackathons**, **Certificates**, **Achievements**, or **Other** in the entry editor. Saving keeps the category on the draft. Publishing updates the category on the public Gallery. Older entries without a category appear under Other, with the existing NexByte photographs assigned to Hackathons and Achievements.
 
-Object keys are random and upload bytes are converted to WebP. The database stores image metadata and the object key, with no credential material in public HTML. Failed writes attempt to remove unreferenced uploads. Intentional draft removals preserve old objects, allowing the published snapshot to keep serving them. Long-running storage setups can delete objects verified as unreferenced by both draft and published documents.
+Add a local image or import a public Cloudinary or Google Drive image URL. Google Drive requires a file shared with **Anyone with the link**. Images are copied, converted to WebP and stored privately until published. The default stores images in PostgreSQL, or in the configured private S3 bucket. To enable Cloudinary as an upload destination, set `CMS_CLOUDINARY_CLOUD_NAME`, `CMS_CLOUDINARY_API_KEY`, and `CMS_CLOUDINARY_API_SECRET`. Cloudinary uploads use authenticated delivery. For a PDF or other document on Google Drive, use **Certificate or document link** on a gallery entry. You can publish the link with a cover image or as a document card.
+
+Under **Current GitHub project**, enter a public GitHub repository URL or `owner/repo`. Saving puts the selected repository in the homepage GitHub section. Repository details refresh approximately every 15 minutes. Clear the field to hide the card.
+
+Intentional draft removals preserve old media, allowing the published snapshot to keep serving it. Long-running storage setups can delete objects verified as unreferenced by both draft and published documents.
 
 A checkout without `PORTFOLIO_DATABASE_URL` renders the bundled portfolio. A configured database that fails temporarily leaves managed content unavailable, preventing unpublished seed entries from reappearing.
 

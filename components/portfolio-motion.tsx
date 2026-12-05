@@ -18,7 +18,7 @@ export function PortfolioMotion({ children }: { children: ReactNode }) {
       }
     }, { threshold: .3 });
 
-    page.current.querySelectorAll("[data-hand-note]:not([data-ink-drawn]), [data-scroll-reveal]:not([data-scroll-entered])")
+    page.current.querySelectorAll("[data-hand-note]:not([data-ink-drawn]), :is([data-scroll-reveal], [data-scroll-wipe]):not([data-scroll-entered])")
       .forEach(element => observer.observe(element));
     return () => observer.disconnect();
   }, [paused]);

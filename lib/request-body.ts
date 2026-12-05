@@ -1,4 +1,4 @@
-export async function readLimitedBody(request: Request, limit: number): Promise<ArrayBuffer | null> {
+export async function readLimitedBody(request: Pick<Request, "headers" | "body">, limit: number): Promise<ArrayBuffer | null> {
   if (Number(request.headers.get("content-length")) > limit) return null;
   const reader = request.body?.getReader();
   if (!reader) return new ArrayBuffer(0);

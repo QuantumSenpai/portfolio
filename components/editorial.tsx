@@ -44,7 +44,7 @@ export function AboutChapter({ projects }: { projects: PortfolioProject[] }) {
           </div>
         </div>
         <div className="about-copy">
-          <p>I’m Krishnendu Adak, a developer and video editor from West Bengal, India. I publish my work as Kisu and Kyzenn.</p>
+          <p>I’m Krishnendu Adak, a full-stack developer and video editor from West Bengal, India. I publish my work as Kisu Dev and Kyzenn.</p>
           <p>I build full-stack applications, work on applied machine learning, and make tools for developers. I also edit video and design motion graphics.</p>
           <div className="about-signoff"><Signature /><Link className="home-action" prefetch={false} href="/resume">View résumé <ArrowUpRight aria-hidden="true" /></Link></div>
         </div>

@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { createAuthClient } from "better-auth/react";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 
 const auth = createAuthClient();
@@ -14,7 +13,6 @@ export function Submit({ children, intent, className = "button primary" }: { chi
 }
 
 export function LoginForm() {
-  const router = useRouter();
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
@@ -25,13 +23,14 @@ export function LoginForm() {
     setMessage("");
     const form = new FormData(event.currentTarget);
     try {
-      const result = await auth.signIn.email({ email: String(form.get("email")).trim(), password: String(form.get("password")) });
+      const result = await auth.signIn.email({ email: String(form.get("email")).trim().toLowerCase(), password: String(form.get("password")) });
       if (!result.error) {
-        router.replace("/admin");
-        router.refresh();
+        window.location.replace("/admin");
         return;
       }
-      setMessage(result.error.status === 429 ? "Too many attempts. Wait a minute and try again." : "Email or password is incorrect.");
+      if (result.error.status === 429) setMessage("Too many attempts. Wait a minute and try again.");
+      else if (result.error.status >= 500) setMessage("Sign-in is temporarily unavailable. Try again.");
+      else setMessage("Email or password is incorrect.");
     } catch {
       setMessage("Sign-in is unavailable. Try again.");
     } finally {
@@ -54,7 +53,6 @@ export function LoginForm() {
 }
 
 export function SignOut() {
-  const router = useRouter();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   async function signOut() {
@@ -62,7 +60,7 @@ export function SignOut() {
     try {
       const result = await auth.signOut();
       if (result.error) setMessage("Sign-out failed. Try again.");
-      else { router.replace("/admin/login"); router.refresh(); }
+      else window.location.replace("/admin/login");
     } catch {
       setMessage("Sign-out failed. Try again.");
     } finally {

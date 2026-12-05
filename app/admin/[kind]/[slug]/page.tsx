@@ -5,6 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { hasOwnerSession } from "@/lib/cms/auth";
 import { getEntry, isKind, isSlug } from "@/lib/cms/entries";
 import { galleryCategories, galleryCategory } from "@/lib/portfolio-content";
+import { hasCloudinaryStorage } from "@/lib/cms/cloudinary";
+import { ArrowLeft, Images } from "lucide-react";
 import { reorderImage, saveEntry, uploadImage } from "../../actions";
 import { Submit } from "../../admin-ui";
 import { Notice } from "../../notices";
@@ -23,11 +25,13 @@ export default async function EditEntry({ params, searchParams }: Props) {
   const reorder = reorderImage.bind(null, kind, slug);
   return <main>
     <header className="admin-bar">
-      <div><Link href="/admin">All entries</Link><h1>{draft.title}</h1></div>
-      <p>{entry.published ? "Published" : "Draft"}</p>
+      <div><Link className="admin-back" href={kind === "project" ? "/admin#projects" : "/admin#gallery"}><ArrowLeft size={16} aria-hidden="true" /> All {kind === "project" ? "projects" : "gallery entries"}</Link><h1>{draft.title}</h1></div>
+      <p className={`admin-status${entry.published ? " is-live" : ""}`}>{entry.published ? "Published" : "Draft"}</p>
     </header>
     <Notice code={notice} />
-    <div className="admin-panel">
+    <div className="admin-editor">
+    <section className="admin-panel" aria-labelledby="editor-details">
+      <h2 id="editor-details">Entry details</h2>
       <form className="admin-form" id="entry-details" action={save}>
         <input type="hidden" name="revision" value={revision} />
         <label>Title<input name="title" maxLength={100} defaultValue={draft.title} required /></label>
@@ -39,11 +43,17 @@ export default async function EditEntry({ params, searchParams }: Props) {
           <label className="admin-check"><input name="selected" type="checkbox" defaultChecked={draft.selected} />Selected project on homepage</label>
           <label className="admin-check"><input name="caseStudy" type="checkbox" defaultChecked={draft.caseStudy} />Public case study page</label>
         </>}
-        {kind === "gallery" && <label>Gallery category
-          <select name="category" defaultValue={galleryCategory(slug, draft)}>
-            {Object.entries(galleryCategories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>}
+        {kind === "gallery" && <>
+          <label>Gallery category
+            <select name="category" defaultValue={galleryCategory(slug, draft)}>
+              {Object.entries(galleryCategories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+          <label>Certificate or document link
+            <small>Paste a Google Drive file link shared with anyone with the link. Add an image below for a visual preview.</small>
+            <input type="url" name="credentialUrl" defaultValue={draft.credentialUrl} maxLength={1000} placeholder="https://drive.google.com/file/d/…" />
+          </label>
+        </>}
         <label>Cover image<select name="cover" defaultValue={draft.cover}>
           <option value="">First image</option>
           {draft.images.map((image, i) => <option key={image.src} value={image.src}>{i + 1}. {image.alt || image.caption || "Image"}</option>)}
@@ -57,10 +67,10 @@ export default async function EditEntry({ params, searchParams }: Props) {
         <input type="hidden" name="revision" value={revision} />
         <Submit intent="unpublish" className="button secondary">Unpublish</Submit>
       </form>}
-    </div>
+    </section>
     <section className="admin-panel" aria-labelledby="images-title">
-      <h2 id="images-title">Images</h2>
-      {draft.images.length === 0 && <p>No images yet.</p>}
+      <h2 id="images-title"><Images size={20} aria-hidden="true" /> Images</h2>
+      {draft.images.length === 0 && <p className="admin-empty">No images yet.</p>}
       <ol className="admin-images">{draft.images.map((image, index) => <li key={image.src}>
         <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="170px" unoptimized={Boolean(image.objectId)} />
         <div className="admin-form">
@@ -76,14 +86,21 @@ export default async function EditEntry({ params, searchParams }: Props) {
         </form>
       </li>)}</ol>
       {draft.images.length < 16
-        ? <form className="admin-form" action={uploadImage.bind(null, kind, slug)}>
+        ? <form className="admin-form admin-upload" action={uploadImage.bind(null, kind, slug)}>
           <input type="hidden" name="revision" value={revision} />
-          <label>Upload image <small>JPEG, PNG, WebP or AVIF. Up to 4 MB.</small><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required /></label>
+          <label>Choose a local image <small>JPEG, PNG, WebP or AVIF, up to 4 MB.</small><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" /></label>
+          <label>Or paste a public image link <small>Cloudinary image URL or a Google Drive image shared with anyone with the link.</small>
+            <input name="imageUrl" type="url" maxLength={1000} />
+          </label>
+          {hasCloudinaryStorage() && <label>Storage
+            <select name="provider"><option value="cloudinary">Cloudinary</option><option value="portfolio">Portfolio storage</option></select>
+          </label>}
           <label>Alt text<input name="alt" maxLength={180} /></label>
           <label>Caption<input name="caption" maxLength={320} /></label>
-          <Submit>Upload image</Submit>
+          <Submit>Add image</Submit>
         </form>
         : <p>This entry has reached its 16-image limit.</p>}
     </section>
+    </div>
   </main>;
 }

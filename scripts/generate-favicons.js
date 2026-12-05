@@ -10,10 +10,21 @@ const svgNavy = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 async function gen() {
   await sharp(svgNavy).resize(16, 16).png().toFile('public/favicon-16x16.png');
   await sharp(svgNavy).resize(32, 32).png().toFile('public/favicon-32x32.png');
+  const favicon = await sharp(svgNavy).resize(48, 48).png().toBuffer();
+  fs.writeFileSync('public/favicon-48x48.png', favicon);
   await sharp(svgNavy).resize(180, 180).png().toFile('public/apple-touch-icon.png');
   await sharp(svgNavy).resize(192, 192).png().toFile('public/icon-192.png');
   await sharp(svgNavy).resize(512, 512).png().toFile('public/icon-512.png');
-  await sharp(svgNavy).resize(32, 32).png().toFile('public/favicon.ico');
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(1, 2); // ICO type
+  header.writeUInt16LE(1, 4); // One image
+  header[6] = 48;
+  header[7] = 48;
+  header.writeUInt16LE(1, 10);
+  header.writeUInt16LE(32, 12);
+  header.writeUInt32LE(favicon.length, 14);
+  header.writeUInt32LE(header.length, 18);
+  fs.writeFileSync('public/favicon.ico', Buffer.concat([header, favicon]));
   console.log('Favicons generated successfully');
 }
 

@@ -1,11 +1,9 @@
 const notices: Record<string, string> = {
   invalid: "Check the title, URL, position, and selected values.",
-  duplicate: "That slug already exists in this collection.",
-  created: "Draft created.",
   saved: "Draft saved.",
   published: "Published changes are live.",
-  "photo-published": "Photo published.",
-  "document-published": "Document published.",
+  "rank-saved": "Rank updated.",
+  "rank-invalid": "Enter a rank from 0 to 9999.",
   unpublished: "Removed from the public portfolio. The draft is still available.",
   conflict: "The draft changed in another tab, or the image limit was reached. Reload and try again.",
   incomplete: "Add a description before publishing. Gallery entries also need an image or a public Google Drive file.",

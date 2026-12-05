@@ -220,7 +220,7 @@ export const privacy: PrivacyConfig = {
     {
       heading: "Cookies and analytics",
       paragraphs: [
-        "The public portfolio does not set tracking cookies or run analytics. The private admin area uses a session cookie to keep the owner signed in.",
+        "The public portfolio counts daily page views without tracking cookies, visitor identifiers, or IP addresses in its analytics data. The private admin area uses a session cookie to keep the owner signed in.",
         "Your browser stores your theme and motion preferences and the time of your last successful contact form submission. These values are stored locally and are not sent to the portfolio.",
       ],
     },

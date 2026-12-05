@@ -42,8 +42,7 @@ function ProjectRow({ project, open = false }: { project: PortfolioProject; open
 export function Work({ projects }: { projects: PortfolioProject[] }) {
   const selected = projects.filter(project => project.selected);
   const rest = projects.filter(project => !project.selected);
-  const flagship = selected.find(project => project.slug === "kamui-cloud") ?? selected[0];
-  const ordered = flagship ? [flagship, ...selected.filter(project => project !== flagship)] : selected;
+  const first = selected[0];
 
   return (
     <section className="selected-projects" id="work" tabIndex={-1} aria-labelledby="work-title">
@@ -55,7 +54,7 @@ export function Work({ projects }: { projects: PortfolioProject[] }) {
           </div>
         </header>
         {!projects.length && <p>Projects are currently unavailable.</p>}
-        {!!ordered.length && <ul className="project-accordion">{ordered.map(project => <ProjectRow key={project.slug} project={project} open={project === flagship} />)}</ul>}
+        {!!selected.length && <ul className="project-accordion">{selected.map(project => <ProjectRow key={project.slug} project={project} open={project === first} />)}</ul>}
         {!!rest.length && (
           <AnimatedDetails className="project-archive" id="project-archive" summary="More projects">
             <ul className="project-accordion">{rest.map(project => <ProjectRow key={project.slug} project={project} />)}</ul>

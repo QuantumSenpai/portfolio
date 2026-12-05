@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "@fontsource-variable/geist-mono/wght.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { MotionSettings } from "@/components/motion-settings";
+import { PageView } from "@/components/page-view";
 import "./globals.css";
 import "./portfolio.css";
 
@@ -60,7 +61,7 @@ export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)",
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${generalSans.variable} ${caveat.variable}`} suppressHydrationWarning>
-      <body><ThemeProvider><MotionSettings>{children}</MotionSettings></ThemeProvider></body>
+      <body><ThemeProvider><MotionSettings>{children}<PageView /></MotionSettings></ThemeProvider></body>
     </html>
   );
 }

@@ -6,7 +6,7 @@ import { redirect, notFound } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { cmsDatabase } from "@/lib/cms/db";
 import { hasOwnerSession } from "@/lib/cms/auth";
-import { blankDocument, editPath, isKind, isSlug, type CmsEntry } from "@/lib/cms/entries";
+import { blankDocument, editPath, isKind, isSlug, trafficBucketPattern, type CmsEntry } from "@/lib/cms/entries";
 import { hasS3Storage, maxImageBytes, normalizeUpload, putImage, removeImage } from "@/lib/cms/storage";
 import { hasCloudinaryStorage, putCloudinaryImage, removeCloudinaryImage } from "@/lib/cms/cloudinary";
 import { cloudinaryImageDimensions, driveFile, importImage } from "@/lib/cms/media-links";
@@ -48,28 +48,58 @@ function link(value: string) {
   }
 }
 
-export async function createEntry(form: FormData) {
+const validId = (id: string) => /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
+
+function requestedRank(form: FormData) {
+  const rank = value(form, "rank");
+  return rank && /^\d{1,4}$/.test(rank) ? Number(rank) : rank ? NaN : null;
+}
+
+export async function publishProject(id: string, form: FormData) {
   const db = await authorize();
-  const kind = value(form, "kind");
-  const title = limited(form, "title", 100);
-  const titleSlug = title.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").slice(0, 68).replace(/^-|-$/g, "");
-  const slug = value(form, "slug") || `${titleSlug || "project"}-${randomUUID().slice(0, 8)}`;
-  if (!isKind(kind) || !isSlug(slug) || !title) redirect("/admin?notice=invalid");
-  let inserted = false;
-  try {
-    const result = await db.query(
-      `INSERT INTO portfolio_entry(kind,slug,position,draft)
-       VALUES ($1,$2,COALESCE((SELECT LEAST(MAX(position)+1,9999) FROM portfolio_entry WHERE kind=$1),0),$3::jsonb)
-       ON CONFLICT DO NOTHING`,
-      [kind, slug, JSON.stringify(blankDocument(title, kind))],
-    );
-    inserted = result.rowCount === 1;
-  } catch {
-    redirect("/admin?notice=retry");
-  }
-  if (!inserted) redirect("/admin?notice=duplicate");
-  status(kind, slug, "created");
+  const title = value(form, "title");
+  const description = value(form, "description");
+  const repository = value(form, "repository");
+  const repo = repositoryName(repository);
+  const liveUrl = link(value(form, "liveUrl"));
+  const rank = requestedRank(form);
+  if (!validId(id) || !title || title.length > 100 || !description || description.length > 3000 || Number.isNaN(rank)) return "Check the name, description, and rank.";
+  if ((repository && !repo) || liveUrl === null) return "Enter a GitHub URL or owner/repo, and an HTTPS live URL if available.";
+  // The UUID stays fixed for this form, including a retry after a lost response.
+  const slug = `project-${id}`;
+  const publish = value(form, "intent") !== "draft";
+  const entry = { ...blankDocument(title, "project"), description, liveUrl, sourceUrl: repo ? `https://github.com/${repo}` : "",
+    selected: form.has("selected"), caseStudy: form.has("caseStudy") };
+  const result = await db.query(
+    `WITH placement AS (
+       SELECT COALESCE($3::int,LEAST(MAX(position)+1,9999),0) AS position FROM portfolio_entry WHERE kind='project'
+     ) INSERT INTO portfolio_entry(kind,slug,position,published_position,draft,published)
+       SELECT 'project',$1,position,CASE WHEN $4 THEN position END,$2::jsonb,CASE WHEN $4 THEN $2::jsonb END FROM placement
+       ON CONFLICT (kind,slug) DO NOTHING`, [slug, JSON.stringify(entry), rank, publish],
+  ).catch(() => null);
+  if (!result) return "Couldn't publish this project. Please try again.";
+  refresh("project", slug);
+  revalidatePath("/admin/projects");
+  return null;
+}
+
+export async function saveRank(kind: EntryKind, slug: string, revision: number, form: FormData) {
+  const db = await authorize();
+  if (!isKind(kind) || !isSlug(slug)) notFound();
+  const section = value(form, "section");
+  const list = `/admin/${kind === "project" ? "projects" : "gallery"}`;
+  const notice = (code: string) => `${list}?notice=${code}${kind === "gallery" && isGalleryCategory(section) ? `&section=${section}` : ""}`;
+  const rank = requestedRank(form);
+  if (rank === null || Number.isNaN(rank) || !Number.isInteger(revision)) redirect(notice("rank-invalid"));
+  const result = await db.query(
+    `UPDATE portfolio_entry SET position=$4::integer, published_position=CASE WHEN published IS NULL THEN NULL ELSE $4::integer END, revision=revision+1
+     WHERE kind=$1 AND slug=$2 AND revision=$3`, [kind, slug, revision, rank],
+  ).catch(() => null);
+  if (!result) redirect(notice("retry"));
+  if (!result.rowCount) redirect(notice("conflict"));
+  refresh(kind, slug);
+  revalidatePath(list);
+  redirect(notice("rank-saved"));
 }
 
 export async function publishGalleryPhoto(id: string, form: FormData) {
@@ -79,21 +109,20 @@ export async function publishGalleryPhoto(id: string, form: FormData) {
   const category = value(form, "category");
   const alt = value(form, "alt");
   const source = value(form, "imageUrl");
-  const documentLink = value(form, "credentialUrl");
+  const rank = requestedRank(form);
   const file = form.get("image");
   const hasFile = file instanceof File && file.size > 0;
-  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id) || !isGalleryCategory(category)
+  if (!validId(id) || !isGalleryCategory(category) || Number.isNaN(rank)
     || !title || title.length > 100 || !description || description.length > 3000 || alt.length > 180) {
     return "Check the section, title, and description.";
   }
-  if (Number(hasFile) + Number(Boolean(source)) + Number(Boolean(documentLink)) !== 1) return "Choose one source.";
-  const credentialUrl = documentLink ? driveFile(documentLink)?.view : "";
-  if (credentialUrl === undefined) return "Use a public Google Drive file link.";
+  if (hasFile === Boolean(source)) return "Choose one source.";
+  const credentialUrl = source ? driveFile(source)?.view ?? "" : "";
 
   const slug = `photo-${id}`;
   const saved = () => {
     refresh("gallery", slug);
-    revalidatePath("/admin");
+    revalidatePath("/admin/gallery");
     return null;
   };
 
@@ -108,7 +137,7 @@ export async function publishGalleryPhoto(id: string, form: FormData) {
       if (!image) return "Choose a JPEG, PNG, WebP, or AVIF photo.";
       bytes = image.bytes;
       asset = { src: `/api/media/${id}`, objectId: id, width: image.width, height: image.height, alt: alt || title, caption: "" };
-    } else if (source) {
+    } else if (!credentialUrl) {
       const src = cloudinaryImageSource(source);
       const size = src ? await cloudinaryImageDimensions(src).catch(() => null) : null;
       if (!src || !size) return "Use a public Cloudinary image delivery URL. Check that image resizing is enabled for it.";
@@ -121,14 +150,14 @@ export async function publishGalleryPhoto(id: string, form: FormData) {
     };
     await db.query(
       `WITH placement AS (
-         SELECT COALESCE(LEAST(MAX(position)+1,9999),0) AS position FROM portfolio_entry WHERE kind='gallery'
+         SELECT COALESCE($6::int,LEAST(MAX(position)+1,9999),0) AS position FROM portfolio_entry WHERE kind='gallery' AND slug !~ $7
        ), added AS (
          INSERT INTO portfolio_entry(kind,slug,position,published_position,draft,published)
          SELECT 'gallery',$1,position,position,$2::jsonb,$2::jsonb FROM placement
          ON CONFLICT (kind,slug) DO NOTHING RETURNING kind,slug
        ) INSERT INTO portfolio_media(id,kind,slug,object_key,provider,image_bytes)
          SELECT $3::uuid,kind,slug,$4,'database',$5::bytea FROM added WHERE $5::bytea IS NOT NULL`,
-      [slug, JSON.stringify(entry), id, `portfolio/${id}.webp`, bytes],
+      [slug, JSON.stringify(entry), id, `portfolio/${id}.webp`, bytes, rank, trafficBucketPattern],
     );
     return saved();
   } catch {
@@ -141,18 +170,18 @@ export async function saveRepository(form: FormData) {
   const input = value(form, "repository");
   const name = repositoryName(input);
   const repo = name ? await getPublicRepository(name, true) : null;
-  if (input && !repo) redirect("/admin?notice=repository#integration");
+  if (input && !repo) redirect("/admin/projects?notice=repository#integration");
   try {
     await db.query(
       `INSERT INTO portfolio_settings (id,github_repository) VALUES (true,$1)
        ON CONFLICT (id) DO UPDATE SET github_repository=EXCLUDED.github_repository`, [repo?.name ?? ""],
     );
   } catch {
-    redirect("/admin?notice=retry#integration");
+    redirect("/admin/projects?notice=retry#integration");
   }
   revalidateTag("current-github-repository");
   revalidatePath("/");
-  redirect("/admin?notice=repository-saved#integration");
+  redirect("/admin/projects?notice=repository-saved#integration");
 }
 
 export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {

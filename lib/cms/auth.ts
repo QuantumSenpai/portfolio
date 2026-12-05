@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { cmsDatabase } from "./db";
+import { cache } from "react";
+import { headers } from "next/headers";
 
 export function ownerEmail() {
   return process.env.CMS_OWNER_EMAIL?.trim().toLowerCase();
@@ -10,6 +12,7 @@ export function createCmsAuth(bootstrap = false) {
   const database = cmsDatabase();
   const secret = process.env.CMS_AUTH_SECRET;
   const owner = ownerEmail();
+  const alias = process.env.CMS_OWNER_SIGN_IN_EMAIL?.trim().toLowerCase();
   const baseURL = process.env.CMS_AUTH_URL;
   if (!database || !baseURL || !secret || secret.length < 32 || !owner) return undefined;
   const url = new URL(baseURL);
@@ -33,6 +36,9 @@ export function createCmsAuth(bootstrap = false) {
       before: createAuthMiddleware(async context => {
         if (context.path !== "/sign-in/email" && !(bootstrap && context.path === "/sign-up/email")) return;
         const email = context.body?.email;
+        if (context.path === "/sign-in/email" && typeof email === "string" && alias && email.trim().toLowerCase() === alias) {
+          return { context: { body: { ...context.body, email: owner } } };
+        }
         if (typeof email !== "string" || email.trim().toLowerCase() !== owner) {
           throw new APIError("UNAUTHORIZED", { message: "Email or password is incorrect." });
         }
@@ -53,3 +59,5 @@ export async function hasOwnerSession(headers: Headers) {
   const session = await service.api.getSession({ headers });
   return Boolean(session && session.user.email.toLowerCase() === ownerEmail());
 }
+
+export const studioSession = cache(async () => hasOwnerSession(await headers()));

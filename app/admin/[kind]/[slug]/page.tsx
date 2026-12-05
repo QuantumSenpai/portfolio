@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { hasOwnerSession } from "@/lib/cms/auth";
+import { studioSession } from "@/lib/cms/auth";
 import { getEntry, isKind, isSlug } from "@/lib/cms/entries";
 import { galleryCategories, galleryCategory } from "@/lib/portfolio-content";
 import { hasCloudinaryStorage } from "@/lib/cms/cloudinary";
@@ -15,7 +14,7 @@ import { ImageUpload } from "../../image-upload";
 type Props = { params: Promise<{ kind: string; slug: string }>; searchParams: Promise<{ notice?: string }> };
 
 export default async function EditEntry({ params, searchParams }: Props) {
-  if (!(await hasOwnerSession(await headers()))) redirect("/admin/login");
+  if (!(await studioSession())) redirect("/admin/login");
   const { kind, slug } = await params;
   const { notice } = await searchParams;
   if (!isKind(kind) || !isSlug(slug)) notFound();
@@ -26,7 +25,7 @@ export default async function EditEntry({ params, searchParams }: Props) {
   const reorder = reorderImage.bind(null, kind, slug);
   return <main>
     <header className="admin-bar">
-      <div><Link className="admin-back" href={kind === "project" ? "/admin#projects" : "/admin#gallery"}><ArrowLeft size={16} aria-hidden="true" /> All {kind === "project" ? "projects" : "gallery entries"}</Link><h1>{draft.title}</h1></div>
+      <div><Link className="admin-back" href={kind === "project" ? "/admin/projects" : `/admin/gallery?section=${galleryCategory(slug, draft)}`}><ArrowLeft size={16} aria-hidden="true" /> {kind === "project" ? "Projects" : "Gallery"}</Link><h1>{draft.title}</h1></div>
       <div className="admin-editor-actions">
         <p className={`admin-status${entry.published ? " is-live" : ""}`}>{entry.published ? "Published" : "Draft"}</p>
         <a className="admin-back" href="#entry-images"><Images size={16} aria-hidden="true" /> Images</a>
@@ -40,7 +39,7 @@ export default async function EditEntry({ params, searchParams }: Props) {
         <input type="hidden" name="revision" value={revision} />
         <label>Title<input name="title" maxLength={100} defaultValue={draft.title} required /></label>
         <label>Description<textarea name="description" rows={5} maxLength={3000} defaultValue={draft.description} /></label>
-        <label>Display order<input name="position" type="number" min={0} max={9999} defaultValue={position} required /></label>
+        <label>Rank<input name="position" type="number" min={0} max={9999} defaultValue={position} required /></label>
         {kind === "project" && <>
           <label>Live URL<input name="liveUrl" type="url" defaultValue={draft.liveUrl} /></label>
           <label>Source URL<input name="sourceUrl" type="url" defaultValue={draft.sourceUrl} /></label>

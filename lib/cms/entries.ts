@@ -6,14 +6,19 @@ export type CmsEntry = {
   draft: ContentDocument; published: ContentDocument | null;
 };
 
+export const trafficBucketPattern = "^studio-traffic-[1-7]$";
+const trafficBucket = new RegExp(trafficBucketPattern);
+
 export const isKind = (kind: string): kind is EntryKind => kind === "project" || kind === "gallery";
-export const isSlug = (slug: string) => slug.length <= 80 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug);
+export const isSlug = (slug: string) => slug.length <= 80 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && !trafficBucket.test(slug);
 export const editPath = (kind: EntryKind, slug: string) => `/admin/${kind}/${slug}`;
 
-export async function listEntries() {
+export async function listEntries(kind?: EntryKind) {
   const db = cmsDatabase();
   if (!db) return [];
-  return (await db.query<CmsEntry>("SELECT * FROM portfolio_entry ORDER BY kind, position, slug")).rows;
+  return (await db.query<CmsEntry>(
+    "SELECT * FROM portfolio_entry WHERE ($1::text IS NULL OR kind=$1) AND slug !~ $2 ORDER BY kind, position, slug", [kind ?? null, trafficBucketPattern],
+  )).rows;
 }
 
 export async function getEntry(kind: EntryKind, slug: string) {

@@ -1,82 +1,59 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { marqueeTools } from "@/lib/technology";
-import { useRef, useLayoutEffect } from "react";
+
+function TechnologyGroup({ hidden = false }: { hidden?: boolean }) {
+  return (
+    <ul
+      className="technology-group"
+      role={hidden ? undefined : "list"}
+      aria-hidden={hidden || undefined}
+    >
+      {marqueeTools.map(([name, asset]) => (
+        <li key={asset} className="technology-item">
+          <span
+            className="technology-logo"
+            aria-hidden="true"
+            style={{
+              WebkitMaskImage: `url(/technology/${asset}.svg)`,
+              maskImage: `url(/technology/${asset}.svg)`,
+            }}
+          />
+          <span className="technology-name">{name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function TechnologyStrip() {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLUListElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
+  useEffect(() => {
     const track = trackRef.current;
-    if (!viewport || !track) return;
+    if (!track || !("IntersectionObserver" in window)) return;
 
-    const items = track.querySelectorAll("li");
-    if (items.length === 0) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        track.dataset.offscreen = entry.isIntersecting ? "false" : "true";
+      },
+      { rootMargin: "120px" }
+    );
 
-    // Force layout to compute width
-    viewport.style.display = "flex";
-
-    const clone = track.cloneNode(true) as HTMLUListElement;
-    clone.setAttribute("aria-hidden", "true");
-    track.parentElement?.appendChild(clone);
-
-    let trackWidth = 0;
-    let duration = 0;
-
-    const pause = () => {
-      track.style.animationPlayState = "paused";
-      clone.style.animationPlayState = "paused";
-    };
-    const resume = () => {
-      track.style.animationPlayState = "running";
-      clone.style.animationPlayState = "running";
-    };
-
-    // Wait for layout to settle
-    requestAnimationFrame(() => {
-      trackWidth = track.getBoundingClientRect().width;
-      if (trackWidth === 0) return;
-
-      duration = Math.max(20, trackWidth / 60); // ~60px/s, min 20s
-
-      track.style.animation = `marquee ${duration}s linear infinite`;
-      clone.style.animation = `marquee ${duration}s linear infinite`;
-      clone.style.animationDelay = `-${duration / 2}s`;
-
-      viewport.addEventListener("mouseenter", pause);
-      viewport.addEventListener("mouseleave", resume);
-      viewport.addEventListener("focusin", pause);
-      viewport.addEventListener("focusout", resume);
-      viewport.addEventListener("touchstart", pause, { passive: true });
-      viewport.addEventListener("touchend", resume, { passive: true });
-    });
-
-    return () => {
-      clone.remove();
-      track.style.animation = "";
-      viewport.style.display = "";
-      viewport.removeEventListener("mouseenter", pause);
-      viewport.removeEventListener("mouseleave", resume);
-      viewport.removeEventListener("focusin", pause);
-      viewport.removeEventListener("focusout", resume);
-      viewport.removeEventListener("touchstart", pause);
-      viewport.removeEventListener("touchend", resume);
-    };
+    observer.observe(track);
+    return () => observer.disconnect();
   }, []);
 
-  const marks = marqueeTools.map(([name, asset]) => (
-    <li key={asset}>
-      <span className="technology-logo" aria-hidden="true" style={{ maskImage: `url(/technology/${asset}.svg)` }} />
-      <span className="technology-name">{name}</span>
-    </li>
-  ));
-
   return (
-    <div className="technology-strip shell" data-running="true">
-      <div className="technology-viewport" ref={viewportRef} aria-hidden="true">
-        <ul className="technology-track" ref={trackRef} role="list">{marks}</ul>
+    <div className="technology-strip-wrap shell">
+      <div className="technology-strip" aria-hidden="true">
+        <div className="technology-viewport">
+          <div className="technology-track" ref={trackRef} data-offscreen="false">
+            <TechnologyGroup />
+            <TechnologyGroup hidden />
+          </div>
+        </div>
       </div>
     </div>
   );

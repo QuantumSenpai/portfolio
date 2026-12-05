@@ -3,8 +3,8 @@ import { aboutSection, socials } from "./data";
 export const origin = "https://www.getkisu.tech";
 export const canonical = (path: string) => new URL(path, origin).href;
 export const siteName = "Krishnendu Adak";
-export const homeTitle = "Krishnendu Adak | Full-Stack Developer";
-export const homeDescription = "Krishnendu Adak (Kisu Dev) is a full-stack developer and computer science student at Adamas University. Explore his web apps, machine learning projects, and video work.";
+export const homeTitle = "Krishnendu Adak || Full Stack Developer";
+export const homeDescription = "Krishnendu Adak (Kisu Dev) builds web apps and machine learning projects, and edits video.";
 export const ogSize = { width: 1200, height: 630 };
 
 export const profileJsonLd = JSON.stringify({

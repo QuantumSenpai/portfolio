@@ -19,6 +19,7 @@ function animateDetails(element: HTMLDetailsElement, opening: boolean) {
   element.open = true;
   if (opening && name) element.setAttribute("name", name);
   element.toggleAttribute("data-disclosure-closing", !opening);
+  element.toggleAttribute("data-disclosure-opening", opening);
   const end = opening ? element.getBoundingClientRect().height : collapsed;
   element.style.overflow = "clip";
 
@@ -33,6 +34,7 @@ function animateDetails(element: HTMLDetailsElement, opening: boolean) {
     if (name) element.setAttribute("name", name);
     element.style.removeProperty("overflow");
     element.removeAttribute("data-disclosure-closing");
+    element.removeAttribute("data-disclosure-opening");
     current.delete(element);
   };
 }

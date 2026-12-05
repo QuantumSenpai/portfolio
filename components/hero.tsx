@@ -5,20 +5,17 @@ import { Fragment, type CSSProperties } from "react";
 import { HandNote } from "./hand-note";
 import { HeroStamp } from "./hero-stamp";
 import { KisuMark } from "./kisu-mark";
+import { EntryCover } from "./entry-cover";
 
 const roles = "Full-stack developer & video editor.";
 
 export function Hero() {
   return (
     <section id="top" className="portfolio-hero" tabIndex={-1} aria-labelledby="hero-title">
-      <div className="entry-cover" aria-hidden="true">
-        <span className="entry-cap entry-cap-top" />
-        <span className="entry-cap entry-cap-bottom" />
-        <div className="entry-brand"><KisuMark /></div>
-      </div>
+      <EntryCover />
       <div className="hero-portrait">
-        <Image src={aboutSection.portrait.src} alt={aboutSection.portrait.alt} fill priority quality={85}
-          sizes="(max-width: 660px) 100vw, 62vw" />
+        <Image src={aboutSection.portrait.src} alt={aboutSection.portrait.alt} fill priority
+          sizes="(max-width: 660px) 100vw, (max-width: 920px) 57vw, 54vw" />
       </div>
       <div className="shell hero-layout">
         <div className="hero-location"><HandNote>From West Bengal, India</HandNote></div>

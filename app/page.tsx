@@ -16,8 +16,8 @@ import { CurrentRepository, GithubChapter } from "@/components/portfolio-chapter
 import { canonical, profileJsonLd, siteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = { alternates: { canonical: canonical("/") } };
-// Portfolio data is cached by tag. Render fresh HTML so the gallery follows publishing immediately.
-export const revalidate = 0;
+// Share rendered HTML across visitors. Studio publishing also revalidates this route.
+export const revalidate = 60;
 
 async function Activity() {
   const activity = await getGithubActivity();

@@ -26,7 +26,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     </aside>
     <div className="admin-content">
     <header className="admin-bar">
-      <div><h1>Portfolio content</h1><p>{live} published · {entries.length - live} drafts</p></div>
+      <div><h1>Portfolio</h1><p>{live} published · {entries.length - live} drafts</p></div>
       <SignOut />
     </header>
     <Notice code={notice} />
@@ -47,7 +47,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           ? <ul className="admin-entries">{collection.map(entry => {
               const changed = entry.published && (JSON.stringify(entry.draft) !== JSON.stringify(entry.published));
               return <li key={entry.slug}>
-                <Link href={editPath(kind, entry.slug)}>
+                <Link href={editPath(kind, entry.slug)} prefetch={false}>
                   <div><strong>{entry.draft.title}</strong><small>{kind === "gallery" ? galleryCategories[galleryCategory(entry.slug, entry.draft)] : entry.slug}</small></div>
                   <span className="admin-entry-meta">
                     <span className={`admin-status${entry.published && !changed ? " is-live" : ""}`}>
@@ -64,8 +64,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <section className="admin-panel" id="integration" aria-labelledby="integration-heading">
       <h2 id="integration-heading">Current GitHub project</h2>
       <form className="admin-form admin-repo-form" action={saveRepository}>
-        <label>Public GitHub repository
-          <small>Shows the selected repo and its latest push on your homepage. Clear the field to hide it.</small>
+        <label>Repository URL
+          <small>Leave blank to hide the homepage card.</small>
           <input name="repository" defaultValue={repository} placeholder="https://github.com/owner/repo" maxLength={300} />
         </label>
         <Submit>Update project</Submit>

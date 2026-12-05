@@ -9,9 +9,8 @@ export default async function Login() {
   if (configured && await hasOwnerSession(await headers())) redirect("/admin");
   return <main className="admin-login">
     <div className="admin-login-form">
-      <h1>Sign in to Kisu Studio</h1>
-      <p>Manage your portfolio, projects, and gallery.</p>
-      {configured ? <LoginForm /> : <p role="status">CMS sign-in is unavailable. Try again when the service is online.</p>}
+      <h1>Sign in</h1>
+      {configured ? <LoginForm /> : <p role="status">Sign-in is temporarily unavailable.</p>}
     </div>
     <div className="admin-login-art" aria-hidden="true">
       <Image src="/kyzenn.svg" width={152} height={152} alt="" priority />

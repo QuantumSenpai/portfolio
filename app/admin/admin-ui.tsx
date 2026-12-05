@@ -7,9 +7,9 @@ import { Eye, EyeOff } from "lucide-react";
 
 const auth = createAuthClient();
 
-export function Submit({ children, intent, className = "button primary" }: { children: React.ReactNode; intent?: string; className?: string }) {
+export function Submit({ children, intent, className = "button primary", pendingLabel = "Saving…" }: { children: React.ReactNode; intent?: string; className?: string; pendingLabel?: string }) {
   const { pending } = useFormStatus();
-  return <button className={className} type="submit" name={intent ? "intent" : undefined} value={intent} disabled={pending}>{pending ? "Working…" : children}</button>;
+  return <button className={className} type="submit" name={intent ? "intent" : undefined} value={intent} disabled={pending}>{pending ? pendingLabel : children}</button>;
 }
 
 export function LoginForm() {

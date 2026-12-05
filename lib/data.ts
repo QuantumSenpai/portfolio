@@ -13,6 +13,8 @@ export const contactSection: ContactSectionConfig = {
     "Open for freelance — video editing, motion design, web development and content writing. Whether you're a startup, creator or fellow student, let's talk.",
 };
 
+export const email = "work.krishnendu.dev@gmail.com";
+
 export interface ContactFormConfig {
   fields: string[];
   services: string[];
@@ -54,15 +56,13 @@ export const contactForm: ContactFormConfig = {
     invalidFields: "Please check the details you entered and try again.",
     invalidEmail: "Please enter a valid email address.",
     invalidRequest:
-      "Something went wrong — email itxkisu@gmail.com directly.",
+      `Something went wrong — email ${email} directly.`,
     rateLimited: "Too many messages — please try later or email me directly.",
     sendFailed:
-      "Network error — please email itxkisu@gmail.com directly.",
-    fallbackEmail: "itxkisu@gmail.com",
+      `Network error — please email ${email} directly.`,
+    fallbackEmail: email,
   },
 };
-
-export const email = "work.krishnendu.dev@gmail.com";
 
 export const heroCopy = {
   headline: { first: "KRISHNENDU", second: "ADAK" },
@@ -221,7 +221,7 @@ export const privacy: PrivacyConfig = {
       heading: "Cookies and analytics",
       paragraphs: [
         "The public portfolio does not set tracking cookies or run analytics. The private admin area uses a session cookie to keep the owner signed in.",
-        "Your browser stores your theme and motion preferences, whether the opening has played, and the time of your last successful contact form submission. These values are stored locally and are not sent to the portfolio.",
+        "Your browser stores your theme and motion preferences and the time of your last successful contact form submission. These values are stored locally and are not sent to the portfolio.",
       ],
     },
     {
@@ -246,7 +246,7 @@ export const privacy: PrivacyConfig = {
     {
       heading: "Contact",
       paragraphs: [
-        "For anything about this page or about the form, email me at work.krishnendu.dev@gmail.com.",
+        `For anything about this page or about the form, email me at ${email}.`,
       ],
     },
   ],

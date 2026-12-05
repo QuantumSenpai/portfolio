@@ -174,6 +174,7 @@ html:has(.kinetic-home) { scroll-padding-top: var(--home-nav-height); }
   --hero-type: clamp(3.4rem, 9.2vw, 10rem);
   --hero-ground: #101d2d;
   position: relative;
+  overflow-x: clip;
   min-height: calc(100svh - var(--home-nav-height));
   color: #f1f6fd;
   background: var(--hero-ground);
@@ -205,18 +206,18 @@ html:has(.kinetic-home) { scroll-padding-top: var(--home-nav-height); }
 .hero-portrait {
   position: absolute;
   z-index: 0;
-  inset: 0 0 0 40%;
+  inset: 0 0 0 46%;
   overflow: clip;
   background: var(--hero-ground);
 }
 
-.hero-portrait img { object-fit: cover; object-position: 51% 40%; filter: saturate(.64) brightness(.92); }
+.hero-portrait img { object-fit: cover; object-position: 44% 40%; filter: saturate(.64) brightness(.92); }
 .hero-portrait::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--hero-ground), color-mix(in srgb, var(--hero-ground), transparent 30%) 22%, transparent 59%),
+    linear-gradient(90deg, var(--hero-ground), color-mix(in srgb, var(--hero-ground), transparent 23%) 24%, transparent 66%),
     linear-gradient(0deg, var(--hero-ground), transparent 24%);
 }
 
@@ -339,7 +340,15 @@ html:has(.kinetic-home) { scroll-padding-top: var(--home-nav-height); }
     pointer-events: none;
     isolation: isolate;
     color: #102237;
-    animation: entry-exit 1280ms linear both;
+    --entry-delay: 220ms;
+    --entry-travel: 430ms;
+    animation: entry-exit 720ms linear both;
+  }
+
+  html[data-opening]:not([data-still]) .admin-surface .entry-cover {
+    --entry-delay: 155ms;
+    --entry-travel: 365ms;
+    animation-duration: 560ms;
   }
 
   .entry-cover::before, .entry-cover::after {
@@ -349,7 +358,7 @@ html:has(.kinetic-home) { scroll-padding-top: var(--home-nav-height); }
     width: 100%;
     height: 100%;
     background: var(--home-blue);
-    animation: entry-panel 670ms cubic-bezier(.45,.05,.25,1) 520ms both;
+    animation: entry-panel var(--entry-travel) cubic-bezier(.45,.05,.25,1) var(--entry-delay) both;
   }
 
   .entry-cover::before { clip-path: polygon(0 0, 59.2% 0, 41.2% 100%, 0 100%); --entry-end: -61%; }
@@ -360,26 +369,26 @@ html:has(.kinetic-home) { scroll-padding-top: var(--home-nav-height); }
     inset-inline: 0;
     height: calc(50% + 1px);
     background: var(--home-blue);
-    animation: entry-cap 670ms cubic-bezier(.45,.05,.25,1) 520ms both;
+    animation: entry-cap var(--entry-travel) cubic-bezier(.45,.05,.25,1) var(--entry-delay) both;
   }
 
   .entry-cap-top { top: 0; --entry-end: -101%; }
   .entry-cap-bottom { bottom: 0; --entry-end: 101%; }
-  .entry-brand svg { width: 48px; height: 48px; animation: entry-mark 735ms cubic-bezier(.28,.65,.3,1) both; }
+  .entry-brand svg { width: 48px; height: 48px; animation: entry-mark 480ms cubic-bezier(.28,.65,.3,1) both; }
   html[data-opening]:not([data-still]) .kinetic-header .handwritten-name path {
-    animation: pen-line 415ms var(--motion-out) 820ms both;
+    animation: pen-line 350ms var(--motion-out) 365ms both;
   }
-  html[data-opening]:not([data-still]) .kinetic-header .handwritten-name path + path { animation-delay: 865ms; }
-  html[data-opening]:not([data-still]) .hero-line > span { animation: hero-rise 500ms cubic-bezier(.2,.77,.27,1) 680ms both; }
-  html[data-opening]:not([data-still]) .hero-line + .hero-line > span { animation-delay: 745ms; animation-duration: 455ms; }
-  html[data-opening]:not([data-still]) :is(.hero-imprint,.hero-stamp) { animation: note-arrive 350ms var(--motion-out) 900ms both; }
-  html[data-opening]:not([data-still]) .hero-cta { animation: note-arrive 260ms var(--motion-out) 970ms both; }
+  html[data-opening]:not([data-still]) .kinetic-header .handwritten-name path + path { animation-delay: 400ms; }
+  html[data-opening]:not([data-still]) .hero-line > span { animation: hero-rise 380ms cubic-bezier(.2,.77,.27,1) 285ms both; }
+  html[data-opening]:not([data-still]) .hero-line + .hero-line > span { animation-delay: 325ms; animation-duration: 365ms; }
+  html[data-opening]:not([data-still]) :is(.hero-imprint,.hero-stamp) { animation: note-arrive 255ms var(--motion-out) 410ms both; }
+  html[data-opening]:not([data-still]) .hero-cta { animation: note-arrive 240ms var(--motion-out) 445ms both; }
   html[data-opening]:not([data-still]) .hero-roles span {
-    animation: role-focus 275ms var(--motion-out) calc(855ms + var(--word) * 33ms) both;
+    animation: role-focus 275ms var(--motion-out) calc(370ms + var(--word) * 18ms) both;
   }
   html:not([data-still]) [data-ink-drawn] .hand-note-ink { animation: note-write 530ms linear both; }
   html:not([data-still]) [data-ink-drawn] path { animation: pen-line 255ms var(--motion-out) 385ms both; }
-  html[data-opening]:not([data-still]) .hero-location .hand-note-ink { animation: note-write 375ms linear 845ms both; }
+  html[data-opening]:not([data-still]) .hero-location .hand-note-ink { animation: note-write 300ms linear 360ms both; }
   html:not([data-still]) [data-scroll-entered] { animation: section-settle 260ms var(--motion-out) both; }
   html:not([data-still]) [data-scroll-wipe][data-scroll-entered] { animation: heading-wipe 540ms var(--motion-out) both; }
 }
@@ -1115,8 +1124,9 @@ textarea.contact-field { min-height: 112px; resize: vertical; }
   .toolkit-groups { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .gallery-layout { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .gallery-layout:has(> .gallery-frame:nth-child(3)) > :first-child { grid-column: 1 / -1; }
-  .hero-portrait { left: 30%; }
-  .hero-wordmark { --hero-type: 10.5vw; }
+  .hero-portrait { left: 43%; }
+  .hero-portrait img { object-position: 36% 40%; }
+  .hero-wordmark { --hero-type: 8.6vw; }
   .reel-program { grid-template-columns: minmax(0,1fr); }
   .reel-selection { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
@@ -1126,8 +1136,8 @@ textarea.contact-field { min-height: 112px; resize: vertical; }
   .portfolio-hero { min-height: calc(100svh - var(--home-nav-height)); }
   .hero-layout { align-content: end; padding-block: max(12.25rem, 39svh) 1.3rem; gap: .92rem; }
   .hero-portrait { inset: 0; }
-  .hero-portrait img { object-position: 51% 31%; }
-  .hero-portrait::after { background: linear-gradient(0deg, var(--hero-ground) 4%, color-mix(in srgb,var(--hero-ground),transparent 12%) 29%, transparent 73%); }
+  .hero-portrait img { object-position: 40% 30%; }
+  .hero-portrait::after { background: linear-gradient(0deg, var(--hero-ground) 5%, color-mix(in srgb,var(--hero-ground),transparent 8%) 32%, transparent 75%); }
   .hero-wordmark { --hero-type: 13.15vw; letter-spacing: -.044em; }
   .hero-line + .hero-line { font-size: 1.29em; margin-top: -.105em; }
   .hero-location { top: 1.25rem; }
@@ -1219,3 +1229,23 @@ html[data-still] .gallery-tile :is(img, .gallery-tile-label) { transition: none;
 .current-repo a svg { flex: none; }
 .current-repo p { color: var(--home-copy); }
 .current-repo-meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) :is(.hero-cta .home-action, .contact-panel .button, .copy-email, .admin-surface .button, .admin-install) {
+    transition: scale 150ms var(--motion-out), background-color 150ms, border-color 150ms;
+  }
+
+  html:not([data-still]) :is(.hero-cta .home-action, .contact-panel .button, .copy-email, .admin-surface .button, .admin-install):active:not(:disabled) {
+    scale: .97;
+    transition-duration: 90ms;
+  }
+
+  html:not([data-still]) :is(.project-entry, .project-archive, .editorial-details)[data-disclosure-opening] > :not(summary) {
+    animation: disclosure-content-in 190ms var(--motion-out) both;
+  }
+}
+
+@keyframes disclosure-content-in {
+  from { opacity: .55; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -2,7 +2,8 @@
 
 | Moment | Lead and overlap | Settle |
 | --- | --- | --- |
-| First unanchored visit | The original Kisu mark grows on a blue field. The aperture starts at 520 ms. The two name lines follow at 680 and 745 ms. | The opening clears at 1280 ms. The subtitle uses the soft-focus word stagger from React Bits Blur Text. Repeat, deep-linked, and reduced-motion visits go straight to the page. |
+| Homepage opening | The Kisu mark appears on a blue field. The aperture starts at 220 ms. The two name lines follow at 285 and 325 ms. | The opening clears at 720 ms. It plays on each unanchored page load. Deep links, paused motion, and reduced-motion visits go straight to the page. |
+| Studio opening | The same mark and aperture play on a fresh load. | The opening clears at 560 ms. Navigation inside Studio uses a short transition. |
 | Hero to work | The portrait moves with the page. The title introduces an image-free project index with Kamui Cloud open. | Native disclosure closes the active project when another opens. Hover adds a short underline and the icon changes with its expanded state. |
 | Section notes | Caveat lettering wipes in from left to right as each note enters view. The arrow starts drawing as the text finishes. | The existing text stays readable without JavaScript or with motion disabled. |
 | Brand ring | React Bits Circular Text orbits the Kisu mark. Pointer hover changes speed, and dragging can add inertia. | The frame loop pauses offscreen or when the tab is hidden. Reduced motion and the site preference make the mark static. |

@@ -35,6 +35,7 @@
 .admin-install-help summary { min-height: 44px; align-content: center; cursor: pointer; }
 .admin-install-help p { position: absolute; z-index: 2; top: 100%; left: 0; width: min(13rem, 74vw); padding: .65rem; border: 1px solid var(--admin-line); border-radius: .5rem; background: var(--admin-panel); }
 .admin-bar { margin-bottom: 1.4rem; }
+.admin-editor-actions { display: flex; align-items: center; gap: 1rem; }
 .admin-shell h1 { font-size: clamp(2.25rem, 5vw, 4.35rem); font-weight: 620; line-height: 1.05; letter-spacing: -.053em; overflow-wrap: anywhere; }
 .admin-shell h2 { display: flex; align-items: center; gap: .55rem; font-size: clamp(1.18rem, 2.3vw, 1.55rem); font-weight: 640; letter-spacing: -.025em; margin-bottom: 1rem; }
 .admin-bar p:not(.admin-status), .admin-login-form > p, .admin-empty { color: var(--admin-muted); margin-top: .5rem; }
@@ -75,6 +76,10 @@
   font-size: 1rem;
 }
 .admin-form input[type=file]::file-selector-button { margin-right: .6rem; padding: .18rem .45rem; border: 1px solid var(--admin-line); border-radius: .25rem; background: var(--admin-panel); color: var(--admin-text); }
+.admin-disclosure { padding-block: .15rem; border-block: 1px solid var(--admin-line); }
+.admin-disclosure summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--admin-accent); font-size: .9rem; }
+.admin-disclosure .admin-form { padding: .15rem 0 .85rem; }
+.admin-form input[type=file], .admin-form input[type=file]::file-selector-button { cursor: pointer; }
 .admin-form .admin-check { display: flex; gap: .55rem; align-items: center; min-height: 34px; }
 .admin-form > .button { justify-self: start; }
 .admin-form [role=alert], .admin-notice { padding: .7rem .9rem; border: 1px solid var(--admin-line); border-radius: .5rem; background: var(--admin-hover); color: var(--admin-text); }
@@ -117,4 +122,18 @@
   .admin-entry-meta svg { display: none; }
   .admin-images li { grid-template-columns: minmax(0,1fr); }
   .admin-images img { max-width: 10rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) .admin-screen { animation: admin-arrive 180ms var(--motion-out) both; }
+  html:not([data-still]) .admin-disclosure[data-disclosure-opening] > div { animation: admin-arrive 170ms var(--motion-out) both; }
+}
+
+@keyframes admin-arrive {
+  from { opacity: .65; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (display-mode: standalone) {
+  .admin-shell { padding-bottom: max(4rem, env(safe-area-inset-bottom)); }
 }

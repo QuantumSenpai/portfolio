@@ -4,15 +4,15 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 const storageKey = "kyzenn:motion-paused";
 const posterEntrance = `try {
-  if (location.pathname === "/" && !location.hash &&
-      window.scrollY === 0 &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      localStorage.getItem(${JSON.stringify(storageKey)}) !== "true" &&
-      !localStorage.getItem("kyzenn:opening-v6")) {
-    localStorage.setItem("kyzenn:opening-v6", "1");
+  let paused = false;
+  try { paused = localStorage.getItem(${JSON.stringify(storageKey)}) === "true"; } catch {}
+  const studio = /^\\/admin(?:\\/|$)/.test(location.pathname);
+  const home = location.pathname === "/" && !location.hash && window.scrollY === 0;
+  if ((studio || home) && !paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.setAttribute("data-opening", "");
     const interrupts = ["wheel", "touchmove", "keydown", "hashchange", "pagehide"];
     const finish = () => {
+      clearTimeout(timer);
       document.documentElement.removeAttribute("data-opening");
       document.removeEventListener("animationend", end);
       document.removeEventListener("animationcancel", end);
@@ -21,6 +21,7 @@ const posterEntrance = `try {
     const end = (event) => {
       if (event.animationName === "entry-exit") finish();
     };
+    const timer = setTimeout(finish, 1100);
     document.addEventListener("animationend", end);
     document.addEventListener("animationcancel", end);
     for (const type of interrupts) window.addEventListener(type, finish, { passive: true });

@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { cmsDatabase } from "./db";
+import { cmsDatabase, cmsDatabaseIdentity } from "./db";
 
 export function repositoryName(input: string) {
   if (input.length > 300) return null;
@@ -14,10 +14,6 @@ export async function getSelectedRepository() {
   );
   return result?.rows[0]?.github_repository ?? "";
 }
-
-const getPublishedRepository = unstable_cache(getSelectedRepository, ["current-github-repository"], {
-  tags: ["current-github-repository"], revalidate: 3600,
-});
 
 export async function getPublicRepository(name: string, fresh = false) {
   if (!name || repositoryName(name) !== name) return null;
@@ -51,7 +47,12 @@ export async function getPublicRepository(name: string, fresh = false) {
 
 export async function getCurrentRepository() {
   try {
-    return await getPublicRepository(await getPublishedRepository());
+    const database = cmsDatabaseIdentity();
+    if (!database) return null;
+    const repository = await unstable_cache(getSelectedRepository, ["current-github-repository", database], {
+      tags: ["current-github-repository"], revalidate: 3600,
+    })();
+    return await getPublicRepository(repository);
   } catch {
     console.warn("[cms] The current repository setting is unavailable.");
     return null;

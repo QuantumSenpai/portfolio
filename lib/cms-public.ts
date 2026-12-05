@@ -1,25 +1,27 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { asProject, portfolioSeed, type PublishedEntry } from "./portfolio-content";
-import { cmsDatabase } from "./cms/db";
+import { cmsDatabase, cmsDatabaseIdentity } from "./cms/db";
 
 export const portfolioCacheTag = "published-portfolio";
 
-const readPublished = unstable_cache(async () => {
-  const db = cmsDatabase();
-  if (!db) return portfolioSeed;
+async function readPublished() {
+  const db = cmsDatabase()!;
   const result = await db.query<PublishedEntry>(
     `SELECT kind, slug, published_position AS position, published AS document
        FROM portfolio_entry WHERE published IS NOT NULL
        ORDER BY published_position, slug`,
   );
   return result.rows;
-}, ["published-portfolio-v4"], { tags: [portfolioCacheTag], revalidate: 3600 });
+}
 
 export async function getPortfolio() {
   let entries: PublishedEntry[];
   try {
-    entries = await readPublished();
+    const database = cmsDatabaseIdentity();
+    entries = database
+      ? await unstable_cache(readPublished, ["published-portfolio-v5", database], { tags: [portfolioCacheTag], revalidate: 3600 })()
+      : portfolioSeed;
   } catch {
     console.warn("[portfolio] Published CMS data is temporarily unavailable.");
     entries = [];

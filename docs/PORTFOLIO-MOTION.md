@@ -14,3 +14,7 @@
 | Contact | The form sits on a contrasting panel. A small handwritten prompt connects the headline to its fields. | The form keeps the same validation and consent flow. Focus and reduced-motion settings remain available. |
 
 Wheel, trackpad, touch, and keyboard scrolling use browser-native behavior. In-page links use the browser’s smooth scroll when motion is enabled. The experience line updates only near its section, and project, archive, and role disclosures animate to their measured heights. [React Bits Circular Text](https://reactbits.dev/text-animations/circular-text) · [React Bits Blur Text](https://reactbits.dev/text-animations/blur-text) · [21st Interactive Accordion](https://21st.dev/%40jatin-yadav05/components/interactive-accordion) · [21st Logo Marquee](https://21st.dev/@ddoemonn/components/logo-marquee)
+
+## Sakuga reactions
+
+The public site and Studio use the shared runtime from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx), pinned to revision `58e1fae697fde98957d4bdad21e9ae8184bed7bf`. The MIT notice is in `public/sakuga-vfx/LICENSE`. The runtime loads during idle time or on the first eligible interaction. Native buttons, links, disclosures, and form controls keep their normal interactions. Primary actions use a burst and ink lettering, switches use a slash, and smaller controls use accent wedges. Reduced motion and the site's motion preference disable these reactions.

@@ -278,6 +278,7 @@ export function Contact() {
               <button
                 type="submit"
                 disabled={disabled}
+                aria-busy={status === "sending" || undefined}
                 className="button primary disabled:opacity-60"
               >
                 {status === "sending"

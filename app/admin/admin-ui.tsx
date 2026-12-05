@@ -9,7 +9,7 @@ const auth = createAuthClient();
 
 export function Submit({ children, intent, className = "button primary", pendingLabel = "Saving…", label }: { children: React.ReactNode; intent?: string; className?: string; pendingLabel?: string; label?: string }) {
   const { pending } = useFormStatus();
-  return <button className={className} type="submit" name={intent ? "intent" : undefined} value={intent} disabled={pending} aria-label={label}>{pending ? pendingLabel : children}</button>;
+  return <button className={className} type="submit" name={intent ? "intent" : undefined} value={intent} disabled={pending} aria-label={label} aria-busy={pending || undefined}>{pending ? pendingLabel : children}</button>;
 }
 
 export function LoginForm() {

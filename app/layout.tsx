@@ -4,8 +4,10 @@ import "@fontsource-variable/geist-mono/wght.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { MotionSettings } from "@/components/motion-settings";
 import { PageView } from "@/components/page-view";
+import { SakugaMotion } from "@/components/sakuga-motion";
 import "./globals.css";
 import "./portfolio.css";
+import "./sakuga.css";
 
 import { canonical, homeTitle, homeDescription, ogSize, origin, siteName } from "@/lib/seo";
 
@@ -61,7 +63,7 @@ export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)",
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${generalSans.variable} ${caveat.variable}`} suppressHydrationWarning>
-      <body><ThemeProvider><MotionSettings>{children}<PageView /></MotionSettings></ThemeProvider></body>
+      <body><ThemeProvider><MotionSettings>{children}<PageView /><SakugaMotion /></MotionSettings></ThemeProvider></body>
     </html>
   );
 }

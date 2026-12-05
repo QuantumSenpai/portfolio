@@ -1,0 +1,104 @@
+:root {
+  --sakuga-shadow: #7293c5;
+  --sakuga-ink: #36538e;
+  --sakuga-spark: #ed78ad;
+}
+
+.dark {
+  --sakuga-shadow: #5771a3;
+  --sakuga-ink: #9eb6e5;
+  --sakuga-spark: #ffa1c9;
+}
+
+.entry-speed-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #446799;
+  fill: currentColor;
+  opacity: 0;
+}
+
+.entry-speed-lines path + path { fill: #f7faff; }
+
+:is(.hero-cta .home-action:first-child, .contact-panel .contact-form-area .button.primary, .studio-page-heading a.button.primary) {
+  box-shadow: 2px 3px 0 var(--sakuga-shadow);
+}
+
+.kinetic-home [data-scroll-wipe]::after {
+  border-color: var(--sakuga-ink);
+  background: color-mix(in srgb, var(--sakuga-spark), transparent 45%);
+}
+
+.gallery-filters [aria-pressed="true"] {
+  box-shadow: 2px 2px 0 var(--sakuga-shadow);
+}
+
+.gallery-filters button { transition-property: border-color, transform, box-shadow; }
+
+.button[aria-busy="true"] { position: relative; }
+
+.button[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto .65rem .22rem;
+  height: 2px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(112deg, var(--sakuga-spark) 0 4px, transparent 4px 8px);
+}
+
+html[data-still] .sakuga-fx { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-opening]:not([data-still]) .entry-speed-lines {
+    animation: sakuga-opening-lines 380ms var(--motion-out) 70ms both;
+  }
+
+  html[data-opening]:not([data-still]) .entry-cover::before,
+  html[data-opening]:not([data-still]) .entry-cover::after,
+  html[data-opening]:not([data-still]) .entry-cap {
+    background-image: radial-gradient(#43669829 .8px, transparent 1px);
+    background-size: 8px 8px;
+  }
+
+  html:not([data-still]) .kinetic-home [data-scroll-wipe][data-scroll-entered]::after {
+    animation: sakuga-heading-accent 390ms var(--motion-out) 170ms both;
+  }
+
+  html:not([data-still]) :is(.contact-submit [aria-live] p, .admin-notice) {
+    animation: sakuga-notice 220ms var(--motion-out) both;
+    transform-origin: left center;
+  }
+
+  html:not([data-still]) :is(.chapter-drawer, .gallery-preview, .admin-photo-confirm)[open] .button:active {
+    scale: 1.03 .93;
+  }
+
+  html:not([data-still]) .button[aria-busy="true"]::after { animation: sakuga-working 420ms linear infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sakuga-fx { visibility: hidden; }
+}
+
+@keyframes sakuga-opening-lines {
+  0% { opacity: 0; transform: scale(1.14); }
+  24% { opacity: .64; transform: scale(1); }
+  53% { opacity: .38; }
+  100% { opacity: 0; transform: scale(1.21); }
+}
+
+@keyframes sakuga-heading-accent {
+  0% { transform: translate(-.25em, .15em) rotate(32deg) scale(.1); }
+  55% { transform: translate(.04em, -.045em) rotate(51deg) scale(1.15); }
+  100% { transform: rotate(45deg) scale(1); }
+}
+
+@keyframes sakuga-notice {
+  0% { opacity: .35; transform: translateX(-5px) scale(1.025, .91); }
+  64% { opacity: 1; transform: translateX(1px) scale(.997, 1.025); }
+  100% { transform: none; }
+}
+
+@keyframes sakuga-working { to { background-position: 8px 0; } }

@@ -87,7 +87,7 @@ export function GalleryPhotoForm({ category, action }: {
       <p>It will appear in {galleryCategories[section]} on your portfolio.</p>
       <div className="actions">
         <button className="button secondary" type="button" autoFocus disabled={publishing} onClick={() => dialog.current?.close()}>No, go back</button>
-        <button className="button primary" type="button" disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Yes, publish"}</button>
+        <button className="button primary" type="button" disabled={publishing} aria-busy={publishing || undefined} onClick={publish}>{publishing ? "Publishing…" : "Yes, publish"}</button>
       </div>
     </dialog>
   </>;

@@ -211,14 +211,21 @@ html:has(.kinetic-home) { scroll-padding-top: var(--home-nav-height); }
   background: var(--hero-ground);
 }
 
-.hero-portrait img { object-fit: cover; object-position: 44% 40%; filter: saturate(.64) brightness(.92); }
+.hero-portrait img { object-fit: cover; object-position: 44% 40%; }
 .hero-portrait::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
     linear-gradient(90deg, var(--hero-ground), color-mix(in srgb, var(--hero-ground), transparent 23%) 24%, transparent 66%),
-    linear-gradient(0deg, var(--hero-ground), transparent 24%);
+    linear-gradient(0deg, var(--hero-ground), transparent 24%),
+    linear-gradient(rgba(16, 29, 45, 0.15), rgba(16, 29, 45, 0.15));
+}
+.dark .hero-portrait::after {
+  background:
+    linear-gradient(90deg, var(--hero-ground), color-mix(in srgb, var(--hero-ground), transparent 23%) 24%, transparent 66%),
+    linear-gradient(0deg, var(--hero-ground), transparent 24%),
+    linear-gradient(rgba(11, 19, 29, 0.2), rgba(11, 19, 29, 0.2));
 }
 
 .hero-roles {
@@ -860,7 +867,7 @@ html[data-theme-swap="colors"] :where(
   --accent: #c6e2ff;
   --surface-2: #1c2d40;
   color: var(--home-white);
-  background: radial-gradient(ellipse at 14% 12%, #29415b 0%, transparent 49%), var(--home-night);
+  background: var(--home-night);
   --bg: var(--home-night);
   --action: var(--home-blue);
   --action-text: #142638;

@@ -18,8 +18,8 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
     if (marks.length < 2) return;
 
     let stops: number[] = [];
-    let frame = 0;
     let inView = !("IntersectionObserver" in window);
+    let ticking = false;
 
     function paint() {
       if (!node || !activeRail) return;
@@ -29,6 +29,7 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
       const progress = Math.max(0, Math.min(1, (readingLine - start) / Math.max(length, 1)));
       activeRail.style.transform = `scaleY(${progress})`;
       marks.forEach((mark, index) => mark.toggleAttribute("data-reached", readingLine >= stops[index]));
+      ticking = false;
     }
 
     function measure() {
@@ -44,11 +45,9 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
     }
 
     function onScroll() {
-      if (!inView || frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        paint();
-      });
+      if (!inView || ticking || paused) return;
+      ticking = true;
+      requestAnimationFrame(paint);
     }
 
     measure();
@@ -68,7 +67,6 @@ export function ExperienceTimeline({ children }: { children: ReactNode }) {
       window.removeEventListener("scroll", onScroll);
       resize?.disconnect();
       visibility?.disconnect();
-      cancelAnimationFrame(frame);
       activeRail.style.removeProperty("transform");
       marks.forEach(mark => mark.removeAttribute("data-reached"));
     };

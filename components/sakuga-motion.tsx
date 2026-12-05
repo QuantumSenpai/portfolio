@@ -81,9 +81,21 @@ export function SakugaMotion() {
     if (paused) return;
     const root = document.documentElement;
     let watching = true;
-    const load = () => { void loadSakuga(); };
-    const idle = typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(load, { timeout: 1800 }) : null;
-    const timer = idle === null ? window.setTimeout(load, 1000) : null;
+    let loaded = false;
+    const load = () => { if (!loaded) { loaded = true; void loadSakuga(); } };
+
+    function triggerLoad(event: Event) {
+      if (loaded) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(controls) || target.closest(mainAction) || target.closest(switches)) {
+        load();
+      }
+    }
+
+    document.addEventListener("pointerdown", triggerLoad, { passive: true, once: true });
+    document.addEventListener("keydown", triggerLoad, { passive: true, once: true });
+    document.addEventListener("touchstart", triggerLoad, { passive: true, once: true });
 
     function enabled(target: HTMLElement, fx: Sakuga | undefined): fx is Sakuga {
       return Boolean(watching && fx && !fx.calm && target.isConnected && !root.hasAttribute("data-still"));
@@ -137,8 +149,9 @@ export function SakugaMotion() {
     document.addEventListener("change", change, true);
     return () => {
       watching = false;
-      if (idle !== null) window.cancelIdleCallback(idle);
-      if (timer !== null) window.clearTimeout(timer);
+      document.removeEventListener("pointerdown", triggerLoad, true);
+      document.removeEventListener("keydown", triggerLoad, true);
+      document.removeEventListener("touchstart", triggerLoad, true);
       document.removeEventListener("click", click, true);
       document.removeEventListener("change", change, true);
     };

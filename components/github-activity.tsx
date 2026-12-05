@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ContributionDay, GithubActivity } from "@/lib/github";
 
 const LEVELS: Record<string, number> = {
@@ -22,20 +22,15 @@ function describeDay(day: ContributionDay) {
 }
 
 export function GitHubActivity({ activity }: { activity: GithubActivity }) {
-  const scroll = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const cells = activity.weeks.flatMap(({ contributionDays }, week) =>
-    contributionDays.map(day => ({ day, week })));
+    contributionDays.map(day => ({ day, week }))).map((cell, index) => ({ ...cell, index }));
   const first = cells[0]?.day;
   const last = cells.at(-1)?.day;
   const [current, setCurrent] = useState(cells.length - 1);
   const [detail, setDetail] = useState("");
-  const columns = { "--weeks": activity.weeks.length } as React.CSSProperties;
-
-  useEffect(() => {
-    const region = scroll.current;
-    if (region) region.scrollLeft = region.scrollWidth;
-  }, []);
+  const split = Math.ceil(activity.weeks.length / 2);
+  const starts = activity.weeks.length > 30 ? [0, split] : [0];
 
   function navigate(event: React.KeyboardEvent<HTMLDivElement>) {
     const cell = cells[current];
@@ -61,28 +56,33 @@ export function GitHubActivity({ activity }: { activity: GithubActivity }) {
         <p><strong>{activity.totalContributions.toLocaleString("en-GB")}</strong> contributions</p>
         <p><time dateTime={first.date}>{formatDate(first.date)}</time> – <time dateTime={last.date}>{formatDate(last.date)}</time></p>
       </div>
-      <div className="calendar-scroll" ref={scroll}>
-        <div className="calendar-months" style={columns} aria-hidden="true">
-          {activity.weeks.map(({ contributionDays }, week) => {
-            const date = contributionDays[0]?.date;
-            if (!date) return null;
-            const previous = activity.weeks[week - 1]?.contributionDays[0]?.date;
-            if (previous?.slice(0, 7) === date.slice(0, 7)) return null;
-            if (week === 0 && activity.weeks[2]?.contributionDays[0]?.date.slice(0, 7) !== date.slice(0, 7)) return null;
-            return <span key={date} style={{ gridColumn: week + 1 }}>{MONTHS[dayFor(date).getUTCMonth()]}</span>;
-          })}
-        </div>
-        <div className="calendar-grid" ref={grid} style={columns} onKeyDown={navigate} role="group"
-          aria-label="Daily contributions. Use arrow keys to move between dates.">
-          {cells.map(({ day, week }, index) => (
-            <button key={day.date} type="button" className="calendar-cell" data-level={LEVELS[day.contributionLevel] ?? 0}
-              data-index={index} tabIndex={current === index ? 0 : -1} aria-label={describeDay(day)}
-              style={{ gridColumn: week + 1, gridRow: dayFor(day.date).getUTCDay() + 1 }}
-              onFocus={() => { setCurrent(index); setDetail(describeDay(day)); }}
-              onMouseEnter={() => setDetail(describeDay(day))}
-              onClick={() => { setCurrent(index); setDetail(describeDay(day)); }} />
-          ))}
-        </div>
+      <div className="calendar-bands" ref={grid} onKeyDown={navigate} role="group"
+        aria-label="Daily contributions. Use arrow keys to move between dates.">
+        {starts.map((start, band) => {
+          const end = starts[band + 1] ?? activity.weeks.length;
+          const weeks = activity.weeks.slice(start, end);
+          return <div className="calendar-band" key={start} style={{ "--weeks": weeks.length } as React.CSSProperties}>
+            <div className="calendar-months" aria-hidden="true">
+              {weeks.map(({ contributionDays }, index) => {
+                const date = contributionDays[0]?.date;
+                const previous = activity.weeks[start + index - 1]?.contributionDays[0]?.date;
+                if (!date || index === weeks.length - 1 || previous?.slice(0, 7) === date.slice(0, 7)) return null;
+                if (start + index === 0 && weeks[2]?.contributionDays[0]?.date.slice(0, 7) !== date.slice(0, 7)) return null;
+                return <span key={date} style={{ gridColumn: index + 1 }}>{MONTHS[dayFor(date).getUTCMonth()]}</span>;
+              })}
+            </div>
+            <div className="calendar-grid">
+              {cells.filter(({ week }) => week >= start && week < end).map(({ day, week, index }) => (
+                <button key={day.date} type="button" className="calendar-cell" data-level={LEVELS[day.contributionLevel] ?? 0}
+                  data-index={index} tabIndex={current === index ? 0 : -1} aria-label={describeDay(day)}
+                  style={{ gridColumn: week - start + 1, gridRow: dayFor(day.date).getUTCDay() + 1 }}
+                  onFocus={() => { setCurrent(index); setDetail(describeDay(day)); }}
+                  onMouseEnter={() => setDetail(describeDay(day))}
+                  onClick={() => { setCurrent(index); setDetail(describeDay(day)); }} />
+              ))}
+            </div>
+          </div>;
+        })}
       </div>
       <div className="calendar-footer">
         <p aria-live="polite">{detail}</p>

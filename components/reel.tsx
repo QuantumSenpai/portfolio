@@ -57,13 +57,13 @@ export function Reel() {
         <header><h3 id="shorts-title">Shorts<span>.</span></h3>
           <a className="home-action" href={`${reelSection.channelUrl}/shorts`}>More on YouTube <ArrowUpRight aria-hidden="true" /></a>
         </header>
-        <ul className="shorts-rail" tabIndex={0} aria-label="Shorts, scroll to view more">
+        <ul className="shorts-grid">
           {shorts.map(video => {
             const title = video.title.replace(/\s+#.*$/, "");
             return <li key={video.id}>
               <button type="button" className="reel-poster shorts-poster" aria-label={`Open short: ${title}`}
                 onClick={event => openPlayer(video, event.currentTarget)}>
-                <Image src={poster(video)} alt="" fill sizes="(max-width: 600px) 43vw, 195px" />
+                <Image src={poster(video)} alt="" fill sizes="(max-width: 550px) 44vw, (max-width: 920px) 22vw, 190px" />
                 <span><Play size={15} aria-hidden="true" /></span>
               </button>
               <p>{title}</p>

@@ -62,8 +62,8 @@
   --font-mono: var(--mono-face);
 }
 
-html { scroll-padding-top: 86px; }
-body { background: var(--bg); color: var(--ink); font: 400 clamp(.975rem,.93rem + .2vw,1.075rem)/1.62 var(--body-face); }
+html { scroll-padding-top: 86px; overflow-x: clip; overscroll-behavior-x: none; scrollbar-gutter: stable both-edges; }
+body { overflow-x: clip; background: var(--bg); color: var(--ink); font: 400 clamp(.975rem,.93rem + .2vw,1.075rem)/1.62 var(--body-face); }
 ::selection { background: var(--atmosphere); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 [tabindex="-1"]:focus { outline: none; }

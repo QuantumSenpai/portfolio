@@ -22,6 +22,8 @@
 
 .entry-speed-lines path + path { fill: #f7faff; }
 
+html canvas.sakuga-fx { width: 100%; height: 100%; }
+
 :is(.hero-cta .home-action:first-child, .contact-panel .contact-form-area .button.primary, .studio-page-heading a.button.primary) {
   box-shadow: 2px 3px 0 var(--sakuga-shadow);
 }

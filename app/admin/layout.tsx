@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import React from "react";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Sun, Moon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { EntryCover } from "@/components/entry-cover";
 import { InstallAdmin } from "./install";
 import { StudioNav } from "./studio-nav";
+import { AdminThemeToggle } from "./admin-theme-toggle";
 import { studioSession } from "@/lib/cms/auth";
 import "./admin.css";
 
@@ -38,17 +38,5 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         {children}
       </div>
     </div>
-  );
-}
-
-function AdminThemeToggle() {
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
-  const theme = mounted ? (document.documentElement.classList.contains("dark") ? "dark" : "light") : "light";
-  return (
-    <button type="button" className="theme-control" role="switch" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      aria-checked={theme === "dark"} onClick={() => document.documentElement.classList.toggle("dark")}>
-      <Sun className="theme-sun" aria-hidden="true" /><Moon className="theme-moon" aria-hidden="true" />
-    </button>
   );
 }

@@ -61,11 +61,11 @@
 .admin-login-art img { transform: rotate(-9deg); max-width: 42%; height: auto; }
 .admin-panel { min-width: 0; border: 1px solid var(--admin-line); background: var(--admin-panel); border-radius: .85rem; padding: clamp(1rem, 2.4vw, 1.7rem); margin-bottom: 1rem; scroll-margin-top: 1rem; }
 .admin-form { display: grid; gap: .9rem; }
-.admin-row { grid-template-columns: minmax(0,.8fr) repeat(2,minmax(0,1fr)) auto; align-items: end; }
+.admin-row { grid-template-columns: minmax(0,1fr) auto; align-items: end; }
 .admin-repo-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 .admin-form label { display: grid; min-width: 0; font-size: .9rem; font-weight: 600; gap: .25rem; }
 .admin-form small { color: var(--admin-muted); font-weight: 400; font-size: .81rem; }
-.admin-form :is(input:not([type=checkbox]),select,textarea) {
+.admin-form :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {
   width: 100%;
   min-height: 44px;
   padding: .55rem .65rem;
@@ -80,6 +80,19 @@
 .admin-disclosure summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--admin-accent); font-size: .9rem; }
 .admin-disclosure .admin-form { padding: .15rem 0 .85rem; }
 .admin-form input[type=file], .admin-form input[type=file]::file-selector-button { cursor: pointer; }
+.admin-gallery-sections { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.admin-gallery-sections > section { min-width: 0; padding: .85rem; border: 1px solid var(--admin-line); border-radius: .6rem; scroll-margin-top: 1rem; }
+.admin-gallery-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.admin-gallery-heading h3 { font-size: 1.05rem; font-weight: 650; }
+.admin-gallery-heading .button { min-height: 44px; }
+.admin-photo-page { max-width: 36rem; margin-inline: auto; }
+.admin-photo-page h1 { margin-bottom: 1.2rem; }
+.admin-photo-source { display: flex; flex-wrap: wrap; gap: .4rem .95rem; }
+.admin-photo-source legend { padding-bottom: .25rem; font-size: .9rem; font-weight: 650; }
+.admin-photo-source label { display: flex; align-items: center; min-height: 44px; gap: .35rem; cursor: pointer; }
+.admin-photo-confirm { margin: auto; width: min(27rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid var(--admin-line); border-radius: .85rem; background: var(--admin-panel); color: var(--admin-text); }
+.admin-photo-confirm::backdrop { background: #101d2d88; }
+.admin-photo-confirm p { margin-bottom: 1rem; color: var(--admin-muted); }
 .admin-form .admin-check { display: flex; gap: .55rem; align-items: center; min-height: 34px; }
 .admin-form > .button { justify-self: start; }
 .admin-form [role=alert], .admin-notice { padding: .7rem .9rem; border: 1px solid var(--admin-line); border-radius: .5rem; background: var(--admin-hover); color: var(--admin-text); }
@@ -87,6 +100,7 @@
 .admin-entries li + li { border-top: 1px solid var(--admin-line); }
 .admin-entries a { display: flex; align-items: center; gap: .6rem; justify-content: space-between; padding: .65rem .5rem; border-radius: .45rem; }
 .admin-entries a:hover { background: var(--admin-hover); }
+.admin-entries a > strong { min-width: 0; overflow-wrap: anywhere; }
 .admin-entries a > div { display: grid; gap: .12rem; min-width: 0; overflow-wrap: anywhere; }
 .admin-entries a strong { font-weight: 610; }
 .admin-entries a small { font-size: .81rem; color: var(--admin-muted); }
@@ -112,7 +126,7 @@
   .admin-sidebar nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; position: static; }
 }
 @media (max-width: 730px) {
-  .admin-editor, .admin-row, .admin-repo-form { grid-template-columns: minmax(0,1fr); }
+  .admin-editor, .admin-row, .admin-repo-form, .admin-gallery-sections { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 580px) {
   .admin-login { grid-template-columns: minmax(0,1fr); }
@@ -127,6 +141,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-still]) .admin-screen { animation: admin-arrive 180ms var(--motion-out) both; }
   html:not([data-still]) .admin-disclosure[data-disclosure-opening] > div { animation: admin-arrive 170ms var(--motion-out) both; }
+  html:not([data-still]) .admin-photo-confirm[open] { animation: admin-arrive 170ms var(--motion-out) both; }
 }
 
 @keyframes admin-arrive {

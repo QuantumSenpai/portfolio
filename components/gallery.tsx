@@ -6,6 +6,12 @@ import { useRef, useState } from "react";
 import { entryCover, galleryCategories, galleryCategory, type GalleryCategory, type MediaAsset, type PublishedEntry } from "@/lib/portfolio-content";
 import { HandNote } from "./hand-note";
 import { useMotionPaused } from "./motion-settings";
+import { cloudinaryImageLoader, cloudinaryImageSource } from "@/lib/cloudinary-image";
+
+function deliveryOptions(image: MediaAsset) {
+  const optimized = cloudinaryImageSource(image.src) === image.src;
+  return { unoptimized: Boolean(image.objectId), loader: optimized ? cloudinaryImageLoader : undefined };
+}
 
 const filters = { all: "All", ...galleryCategories };
 const categoryIds = Object.keys(filters) as (keyof typeof filters)[];
@@ -93,7 +99,7 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
               id={frame.slug === "certificates" ? "certificates" : undefined} key={frame.slug}>
               <button type="button" className={`gallery-tile${frame.cover ? "" : " gallery-document"}`} aria-haspopup="dialog"
                 aria-label={`Preview ${frame.title}`} onClick={event => openPreview(frame, event.currentTarget)}>
-                {frame.cover ? <Image src={frame.cover.src} alt="" fill unoptimized={Boolean(frame.cover.objectId)}
+                {frame.cover ? <Image src={frame.cover.src} alt="" fill {...deliveryOptions(frame.cover)}
                   sizes={index === 0 ? "(max-width: 920px) 92vw, 62vw" : "(max-width: 550px) 92vw, (max-width: 920px) 45vw, 31vw"} />
                   : <FileBadge className="gallery-document-icon" size={56} strokeWidth={1.15} aria-hidden="true" />}
                 <span className="gallery-tile-label">
@@ -131,7 +137,7 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
         {active && <div className="gallery-preview-content">
           {active.cover && <figure>
             <Image src={active.cover.src} alt={active.cover.alt}
-              width={active.cover.width} height={active.cover.height} unoptimized={Boolean(active.cover.objectId)}
+              width={active.cover.width} height={active.cover.height} {...deliveryOptions(active.cover)}
               sizes="(max-width: 640px) 90vw, 510px" />
             {active.cover.caption && active.cover.caption !== active.description && <figcaption>{active.cover.caption}</figcaption>}
           </figure>}
@@ -140,7 +146,7 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
           {active.extra.map(item => (
             <figure key={item.src}>
               <Image src={item.src} alt={item.alt} width={item.width} height={item.height}
-                unoptimized={Boolean(item.objectId)} sizes="(max-width: 640px) 90vw, 510px" />
+                {...deliveryOptions(item)} sizes="(max-width: 640px) 90vw, 510px" />
               {item.caption && <figcaption>{item.caption}</figcaption>}
             </figure>
           ))}

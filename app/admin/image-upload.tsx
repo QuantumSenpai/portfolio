@@ -6,8 +6,9 @@ import { Submit } from "./admin-ui";
 
 const uploadLimit = 4 * 1024 * 1024;
 const supportedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+export const photoTypes = "image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif";
 
-async function preparePhoto(file: File) {
+export async function preparePhoto(file: File) {
   if (file.size <= uploadLimit && supportedTypes.includes(file.type)) return file;
 
   const url = URL.createObjectURL(file);
@@ -57,7 +58,7 @@ export function ImageUpload({ action, revision, children }: {
     await action(form);
   }}>
     <input type="hidden" name="revision" value={revision} />
-    <label>Photo library<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.heic,.heif" /></label>
+    <label>Photo library<input name="image" type="file" accept={photoTypes} /></label>
     <AnimatedDetails className="admin-disclosure" summary="Image options">
       <div className="admin-form">
         <label>Image link <small>Public Cloudinary or Google Drive URL.</small><input name="imageUrl" type="url" maxLength={1000} /></label>

@@ -9,10 +9,11 @@ import { hasOwnerSession } from "@/lib/cms/auth";
 import { blankDocument, editPath, isKind, isSlug, type CmsEntry } from "@/lib/cms/entries";
 import { hasS3Storage, maxImageBytes, normalizeUpload, putImage, removeImage } from "@/lib/cms/storage";
 import { hasCloudinaryStorage, putCloudinaryImage, removeCloudinaryImage } from "@/lib/cms/cloudinary";
-import { driveFile, importImage } from "@/lib/cms/media-links";
+import { cloudinaryImageDimensions, driveFile, importImage } from "@/lib/cms/media-links";
+import { cloudinaryImageSource } from "@/lib/cloudinary-image";
 import { getPublicRepository, repositoryName } from "@/lib/cms/repository";
 import { portfolioCacheTag } from "@/lib/cms-public";
-import { galleryCategory, isGalleryCategory, type EntryKind } from "@/lib/portfolio-content";
+import { galleryCategory, isGalleryCategory, type EntryKind, type MediaAsset } from "@/lib/portfolio-content";
 
 const value = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const limited = (form: FormData, key: string, limit: number) => value(form, key).slice(0, limit);
@@ -50,8 +51,10 @@ function link(value: string) {
 export async function createEntry(form: FormData) {
   const db = await authorize();
   const kind = value(form, "kind");
-  const slug = value(form, "slug");
   const title = limited(form, "title", 100);
+  const titleSlug = title.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").slice(0, 68).replace(/^-|-$/g, "");
+  const slug = value(form, "slug") || `${titleSlug || "project"}-${randomUUID().slice(0, 8)}`;
   if (!isKind(kind) || !isSlug(slug) || !title) redirect("/admin?notice=invalid");
   let inserted = false;
   try {
@@ -67,6 +70,70 @@ export async function createEntry(form: FormData) {
   }
   if (!inserted) redirect("/admin?notice=duplicate");
   status(kind, slug, "created");
+}
+
+export async function publishGalleryPhoto(id: string, form: FormData) {
+  const db = await authorize();
+  const title = value(form, "title");
+  const description = value(form, "description");
+  const category = value(form, "category");
+  const alt = value(form, "alt");
+  const source = value(form, "imageUrl");
+  const documentLink = value(form, "credentialUrl");
+  const file = form.get("image");
+  const hasFile = file instanceof File && file.size > 0;
+  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id) || !isGalleryCategory(category)
+    || !title || title.length > 100 || !description || description.length > 3000 || alt.length > 180) {
+    return "Check the section, title, and description.";
+  }
+  if (Number(hasFile) + Number(Boolean(source)) + Number(Boolean(documentLink)) !== 1) return "Choose one source.";
+  const credentialUrl = documentLink ? driveFile(documentLink)?.view : "";
+  if (credentialUrl === undefined) return "Use a public Google Drive file link.";
+
+  const slug = `photo-${id}`;
+  const saved = () => {
+    refresh("gallery", slug);
+    revalidatePath("/admin");
+    return null;
+  };
+
+  try {
+    const existing = await db.query("SELECT 1 FROM portfolio_entry WHERE kind='gallery' AND slug=$1", [slug]);
+    if (existing.rowCount) return saved();
+
+    let bytes: Buffer | null = null;
+    let asset: MediaAsset | undefined;
+    if (hasFile) {
+      const image = file.size <= maxImageBytes ? await normalizeUpload(await file.arrayBuffer()).catch(() => null) : null;
+      if (!image) return "Choose a JPEG, PNG, WebP, or AVIF photo.";
+      bytes = image.bytes;
+      asset = { src: `/api/media/${id}`, objectId: id, width: image.width, height: image.height, alt: alt || title, caption: "" };
+    } else if (source) {
+      const src = cloudinaryImageSource(source);
+      const size = src ? await cloudinaryImageDimensions(src).catch(() => null) : null;
+      if (!src || !size) return "Use a public Cloudinary image delivery URL. Check that image resizing is enabled for it.";
+      asset = { src, ...size, alt: alt || title, caption: "" };
+    }
+
+    const entry = {
+      ...blankDocument(title, "gallery"), description, category, credentialUrl,
+      images: asset ? [asset] : [], cover: asset?.src ?? "",
+    };
+    await db.query(
+      `WITH placement AS (
+         SELECT COALESCE(LEAST(MAX(position)+1,9999),0) AS position FROM portfolio_entry WHERE kind='gallery'
+       ), added AS (
+         INSERT INTO portfolio_entry(kind,slug,position,published_position,draft,published)
+         SELECT 'gallery',$1,position,position,$2::jsonb,$2::jsonb FROM placement
+         ON CONFLICT (kind,slug) DO NOTHING RETURNING kind,slug
+       ) INSERT INTO portfolio_media(id,kind,slug,object_key,provider,image_bytes)
+         SELECT $3::uuid,kind,slug,$4,'database',$5::bytea FROM added WHERE $5::bytea IS NOT NULL`,
+      [slug, JSON.stringify(entry), id, `portfolio/${id}.webp`, bytes],
+    );
+    return saved();
+  } catch {
+    return "Couldn't publish the photo. Please try again.";
+  }
 }
 
 export async function saveRepository(form: FormData) {

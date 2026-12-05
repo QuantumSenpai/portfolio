@@ -1,5 +1,7 @@
 import { readLimitedBody } from "../request-body";
 import { maxImageBytes } from "./storage";
+import { cloudinaryVariant } from "../cloudinary-image";
+import sharp from "sharp";
 
 function httpsUrl(input: string) {
   if (input.length > 1000) return null;
@@ -39,10 +41,21 @@ export async function importImage(input: string) {
       ? cloudinary : null
   );
   if (!source) return null;
+  return downloadImage(source);
+}
+
+async function downloadImage(source: string | URL) {
   const response = await fetch(source, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) });
   if (!response.ok || !response.headers.get("content-type")?.match(/^(image\/|application\/octet-stream)/i)) {
     await response.body?.cancel();
     return null;
   }
   return readLimitedBody(response, maxImageBytes);
+}
+
+export async function cloudinaryImageDimensions(source: string) {
+  const bytes = await downloadImage(cloudinaryVariant(source, 1200, "webp"));
+  if (!bytes?.byteLength) return null;
+  const { format, width, height, pages } = await sharp(Buffer.from(bytes)).metadata();
+  return format === "webp" && width && height && (pages ?? 1) === 1 ? { width, height } : null;
 }

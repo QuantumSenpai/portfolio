@@ -4,6 +4,8 @@ const notices: Record<string, string> = {
   created: "Draft created.",
   saved: "Draft saved.",
   published: "Published changes are live.",
+  "photo-published": "Photo published.",
+  "document-published": "Document published.",
   unpublished: "Removed from the public portfolio. The draft is still available.",
   conflict: "The draft changed in another tab, or the image limit was reached. Reload and try again.",
   incomplete: "Add a description before publishing. Gallery entries also need an image or a public Google Drive file.",

@@ -324,3 +324,79 @@ export async function uploadImage(kind: EntryKind, slug: string, form: FormData)
   }
   status(kind, slug, notice);
 }
+
+export type BulkUploadItem = {
+  id: string;
+  file: File | null;
+  title: string;
+  description: string;
+  alt: string;
+  caption: string;
+  category: string;
+  rank: number;
+};
+
+export type BulkUploadResult = { id: string; slug?: string; error?: string };
+
+export async function uploadBulkPhotos(items: BulkUploadItem[]): Promise<BulkUploadResult[]> {
+  const db = await authorize();
+  const results: BulkUploadResult[] = [];
+
+  for (const item of items) {
+    const hasFile = item.file instanceof File && item.file.size > 0;
+    if (!hasFile) {
+      results.push({ id: item.id, error: "No file provided" });
+      continue;
+    }
+
+    try {
+      const bytes = await item.file!.arrayBuffer();
+      const normalized = await normalizeUpload(bytes);
+      const provider = hasS3Storage() ? "s3" : "database";
+      const key = `portfolio/${item.id}.webp`;
+      const asset = {
+        src: `/api/media/${item.id}`, objectId: item.id, width: normalized.width, height: normalized.height,
+        alt: item.alt || item.title, caption: item.caption,
+      };
+
+      if (provider === "s3") await putImage(key, normalized.bytes);
+
+      const result = await db.query<{ id: string }>(
+        `WITH placement AS (
+           SELECT COALESCE($6::int,LEAST(MAX(position)+1,9999),0) AS position
+           FROM portfolio_entry WHERE kind='gallery' AND slug !~ $7
+         ), added AS (
+           INSERT INTO portfolio_entry(kind,slug,position,published_position,draft,published)
+           SELECT 'gallery',$1,position,position,$2::jsonb,$2::jsonb FROM placement
+           ON CONFLICT (kind,slug) DO NOTHING RETURNING kind,slug
+         ) INSERT INTO portfolio_media(id,kind,slug,object_key,provider,image_bytes)
+           SELECT $3,kind,slug,$4,$5,$6 FROM added WHERE $6::bytea IS NOT NULL`,
+        [`photo-${item.id}`, JSON.stringify({
+          ...blankDocument(item.title, "gallery"),
+          description: item.description,
+          category: item.category,
+          images: [asset],
+          cover: asset.src,
+          credentialUrl: "",
+        }), item.id, key, provider, normalized.bytes, item.rank, trafficBucketPattern],
+      );
+
+      if (result.rowCount) {
+        results.push({ id: item.id, slug: `photo-${item.id}` });
+      } else {
+        results.push({ id: item.id, error: "Database insert failed" });
+      }
+    } catch (err) {
+      console.error("[cms] Bulk upload error for", item.id, err);
+      results.push({ id: item.id, error: "Upload failed" });
+    }
+  }
+
+  revalidateTag(portfolioCacheTag);
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
+  revalidatePath("/admin/gallery");
+
+  return results;
+}

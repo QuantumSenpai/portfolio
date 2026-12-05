@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowUpRight, LockKeyhole } from "lucide-react";
 import { Signature } from "./monogram";
 import { KisuWordmark } from "./kisu-mark";
-import { ThemeToggle } from "./theme-toggle";
 import { email, socials } from "@/lib/data";
 
 function AdminShortcut() {
@@ -54,7 +53,6 @@ export function Footer({ home = false }: { home?: boolean }) {
           <Link prefetch={false} href="/#memories">Memories</Link>
           <Link prefetch={false} href="/#github">Activity</Link>
           <Link prefetch={false} href="/privacy">Privacy</Link>
-          <ThemeToggle />
           {socials.map(({ label, url }) => <a key={url} href={url}>{label} <ArrowUpRight /></a>)}
           <AdminShortcut />
         </nav>

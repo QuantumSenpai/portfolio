@@ -12,6 +12,6 @@ export function cmsDatabaseIdentity() {
 export function cmsDatabase() {
   const url = process.env.PORTFOLIO_DATABASE_URL;
   if (!url) return undefined;
-  connection ??= new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 4000, idleTimeoutMillis: 10000 });
+  connection ??= new Pool({ connectionString: url, max: 10, connectionTimeoutMillis: 4000, idleTimeoutMillis: 10000 });
   return connection;
 }

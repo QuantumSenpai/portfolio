@@ -30,7 +30,7 @@ export function createCmsAuth(bootstrap = false) {
       ipAddress: { ipAddressHeaders: process.env.VERCEL === "1" ? ["x-vercel-forwarded-for"] : [] },
     },
     emailAndPassword: { enabled: true, disableSignUp: !bootstrap, autoSignIn: false, minPasswordLength: isolatedBootstrap ? 8 : 14 },
-    session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60, cookieCache: { enabled: false } },
+    session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60, cookieCache: { enabled: true } },
     rateLimit: { enabled: true, storage: "database", customRules: { "/sign-in/email": { window: 60, max: 8 } } },
     hooks: {
       before: createAuthMiddleware(async context => {

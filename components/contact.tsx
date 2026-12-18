@@ -147,13 +147,14 @@ function ContactQuestions() {
                 Optional. Share your number for a faster reply on WhatsApp.
               </p>
               <div className="contact-phone-row">
-                <label>
-                  <span className="contact-label">Country code</span>
-                  <select className="contact-field" value={countryCode} onChange={event => { setCountryCode(event.target.value); setPhoneError(""); }}>
+                <div>
+                  <label className="contact-label" htmlFor="contact-country-code">Country code</label>
+                  <select id="contact-country-code" className="contact-field" value={countryCode}
+                    onChange={event => { setCountryCode(event.target.value); setPhoneError(""); }}>
                     {countryCodes.map(([country, code]) => <option key={code} value={code}>{country} (+{code})</option>)}
                     <option value="other">Other</option>
                   </select>
-                </label>
+                </div>
                 <label>
                   <span className="contact-label">WhatsApp number</span>
                   <input className="contact-field" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={24}

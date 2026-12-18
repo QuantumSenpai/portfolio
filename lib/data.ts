@@ -191,37 +191,27 @@ export interface PrivacyConfig {
 }
 
 export const privacy: PrivacyConfig = {
-  updated: "4 December 2026",
+  updated: "18 December 2026",
   sections: [
     {
-      heading: "What the contact form collects",
+      heading: "Project enquiries and phone numbers",
       paragraphs: [
-        "If you use the contact form on this site, four things are sent to this site's server: your name, your email address, the service you picked from the dropdown and your message. The only other value sent is a consent flag, which is set to true when you tick the privacy policy checkbox.",
-        "Two technical values travel with the form as well: the time the page was opened, which is used to turn away submissions that are sent almost instantly, and a hidden field that should stay empty. If that hidden field is filled in, the submission is quietly discarded and nothing reaches my inbox.",
-        "Your details are used for one reason: so I can reply to your enquiry.",
+        "The project enquiry form builds a draft in your browser using the service and project size you choose and the page you are on. Adding your WhatsApp number is optional. If you include it in an email, I use it to reply to your enquiry on WhatsApp.",
+        "The portfolio does not upload these answers or your number to its server, save them in its database, or persist them in browser storage. The number stays in the open page until you continue to your email app, where you can edit or remove it before sending.",
       ],
     },
     {
       heading: "Where your message goes",
       paragraphs: [
-        "The form posts to the contact endpoint on this site. The server checks that the consent flag is true, that the request came from this site, and that every field is filled in, then forwards the submission to Formspree, which delivers it to my email address.",
-        "The Formspree form id is kept as a server-side environment variable. It is never included in the page or sent to your browser.",
-        "Formspree is the only third party that receives what you typed in the form. I do not pass your message to any other service.",
-      ],
-    },
-    {
-      heading: "Rate limiting",
-      paragraphs: [
-        "So the form cannot be used as a spam relay, the server counts submissions per client. Before it is used as a key, the client's IP address is hashed with SHA-256, so the address itself is never stored, logged or sent anywhere.",
-        "The limits are 3 submissions per hour and 10 submissions per day from the same address, and 25 submissions per day from every visitor combined, which protects the quota on the mail service. A request over any of those limits is refused with a 429 response.",
-        "Where those counters are kept depends on the deployment. When an Upstash Redis database is configured, the counters are stored there and Upstash acts as a processor of the hashed address. When it is not configured, the counters are kept in the server's own memory, which is emptied whenever the server restarts.",
+        "Email opens a draft in your email app. Your email provider handles the draft and any message you send, including the phone number if you leave it in. The portfolio cannot guarantee end-to-end encryption for email.",
+        "When the WhatsApp link is available, it opens a draft chat without including the number you typed into the form. You decide whether to send it. WhatsApp protects personal chat messages with end-to-end encryption. When you message me on WhatsApp, I can see the number associated with your account so I can reply.",
       ],
     },
     {
       heading: "Cookies and analytics",
       paragraphs: [
         "The public portfolio counts daily page views without tracking cookies, visitor identifiers, or IP addresses in its analytics data. The private admin area uses a session cookie to keep the owner signed in.",
-        "Your browser stores your theme and motion preferences and the time of your last successful contact form submission. These values are stored locally and are not sent to the portfolio.",
+        "Your browser stores your theme and motion preferences locally. These preferences are not sent to the portfolio.",
       ],
     },
     {
@@ -234,7 +224,7 @@ export const privacy: PrivacyConfig = {
     {
       heading: "How long it is kept",
       paragraphs: [
-        "Your enquiry stays in my inbox until I delete it. I do not keep a second copy of it in a database, an analytics tool or a mailing list.",
+        "Your enquiry stays in the inbox or chat where you sent it until I delete my copy. I do not keep a second copy in a portfolio database, an analytics tool or a mailing list.",
       ],
     },
     {

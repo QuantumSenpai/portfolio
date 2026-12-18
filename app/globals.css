@@ -110,8 +110,8 @@ h3 { font-weight: 535; letter-spacing: -.035em; line-height: 1.15; }
 .site-header nav .resume-link { border-color: var(--line); color: var(--ink); }
 .resume-link:hover { background: var(--surface); border-color: var(--accent); }
 .nav-toggle { display: none; }
-.skip-link { position: absolute; top: .45rem; left: var(--gutter); z-index: 1; translate: 0 -160%; background: var(--ink); color: var(--bg); padding: .55rem; }
-.skip-link:focus { translate: 0; }
+.skip-link { position: absolute; top: .45rem; left: var(--gutter); z-index: 1; background: var(--ink); color: var(--bg); padding: .55rem; }
+.skip-link:not(:focus-visible) { clip-path: inset(50%); }
 .motion-preferences { position: relative; font-size: .875rem; }
 .motion-preferences summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; border-radius: 5px; }
 .motion-preferences summary::-webkit-details-marker { display: none; }
@@ -249,10 +249,6 @@ h3 { font-weight: 535; letter-spacing: -.035em; line-height: 1.15; }
 .contact-actions { margin-top: 1.1rem; }
 .contact-address { color: var(--ink-dim); margin-block: .75rem .15rem; overflow-wrap: anywhere; }
 .studio-print-closing img { object-position: 57% 74%; }
-.contact-form-area { display: grid; grid-template-columns: minmax(0,.58fr) minmax(0,1fr); gap: 2rem; padding-block: clamp(2.7rem,6vw,5.75rem); }
-.contact-form-area h3 { font-size: clamp(1.6rem,3vw,2.3rem); }
-.contact-form-area select { background: var(--surface-2); }
-.contact-form-area .text-red-400 { color: var(--clay); }
 .footer { color: var(--ink-dim); font-size: .83rem; }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem 2rem; padding-block: 1.2rem; }
 .footer nav { display: flex; flex-wrap: wrap; gap: 0 .95rem; }
@@ -306,7 +302,7 @@ h3 { font-weight: 535; letter-spacing: -.035em; line-height: 1.15; }
   .motion-menu { position: static; margin-bottom: .35rem; box-shadow: none; }
 }
 @media(max-width: 780px) {
-  .editorial-split, .about-layout, .contact-intro, .contact-form-area { grid-template-columns: minmax(0,1fr); }
+  .editorial-split, .about-layout, .contact-intro { grid-template-columns: minmax(0,1fr); }
   .about-portrait { justify-self: start; margin-inline-start: 3%; max-width: min(325px,86%); }
   .section-head { align-items: start; flex-direction: column; }
   .technology-index-grid { grid-template-columns: 1fr; }

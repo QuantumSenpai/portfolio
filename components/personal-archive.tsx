@@ -14,7 +14,7 @@ export function PersonalArchive() {
               <p className="tech">Hacktoberfest × AKI Hacks · 2026</p>
               <h3>Best Use of Gemma 4</h3>
               <p>Team NexByte earned the track award for Bodhini, an Android app that helps people reuse details from scanned documents.</p>
-              <div className="actions"><Link prefetch={false} href="/work/bodhini" className="text-link">Bodhini <ArrowUpRight size={15}/></Link><a className="text-link" href="https://in.linkedin.com/in/aska-biswas-227464430">Team member on LinkedIn <ArrowUpRight size={15}/></a></div>
+              <div className="actions"><Link prefetch={false} href="/#bodhini" className="text-link">Bodhini <ArrowUpRight size={15}/></Link><a className="text-link" href="https://in.linkedin.com/in/aska-biswas-227464430">Team member on LinkedIn <ArrowUpRight size={15}/></a></div>
             </article>
           </div>
 

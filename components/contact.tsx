@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, ArrowUpRight, Check, Copy, Mail, Send } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, ArrowUpRight, Check, Copy, Send } from "lucide-react";
+import { useMotionPaused } from "./motion-settings";
 import { HandNote } from "./hand-note";
 import { contactForm, email } from "@/lib/data";
 
@@ -39,8 +40,13 @@ export function Contact() {
             <h2 id="contact-title" className="chapter-title">Let’s make <br />something<span>.</span></h2>
             <HandNote arrow>Early ideas welcome</HandNote>
           </div>
-          <p>I can help with a new website, a video edit, motion graphics, or the words that tie it all together.</p>
-          <a className="home-action" href="#contact-form">Get in touch <ArrowRight aria-hidden="true" /></a>
+          <p>Have a website in mind, footage waiting to be edited, or an idea you’re still figuring out? Let’s talk.</p>
+          <button type="button" className="home-action" aria-controls="contact-form" onClick={() => {
+            const form = document.getElementById("contact-form");
+            const target = form?.querySelector<HTMLElement>("input:checked") ?? form?.querySelector<HTMLElement>("input, select, a, button");
+            target?.focus({ preventScroll: true });
+            form?.scrollIntoView({ block: "center" });
+          }}>Get in touch <ArrowRight aria-hidden="true" /></button>
           <div className="contact-email">
             <a className="contact-address" href={`mailto:${email}`}>{email} <ArrowUpRight aria-hidden="true" /></a>
             <button className="copy-email" type="button" onClick={copyEmail}>
@@ -66,36 +72,50 @@ function ContactQuestions() {
   const [phoneError, setPhoneError] = useState("");
   const [draft, setDraft] = useState<{ href: string; channel: "WhatsApp" | "email" }>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const focusQuestion = useRef(false);
+  const paused = useMotionPaused();
+  const panel = useRef<HTMLDivElement>(null);
+  const transition = useRef<{ height: number; direction: number } | null>(null);
   const answers = step === 1 ? contactForm.services : projectSizes;
   const selected = step === 1 ? service : size;
   const message = `New project inquiry\nNeed: ${service}\nSize: ${size}\nPage: ${pageUrl}`;
   const whatsappDraft = whatsappNumber && `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
-  useEffect(() => {
-    if (!focusQuestion.current) return;
-    focusQuestion.current = false;
-    heading.current?.focus();
-  }, [step]);
-
-  function goToStep(nextStep: number) {
-    focusQuestion.current = true;
-    setPhoneError("");
-    setStep(nextStep);
-  }
-
-  function choose(answer: string) {
-    if (step === 1) {
-      setService(answer);
-    } else {
-      setSize(answer);
-      setPageUrl(`${window.location.origin}${window.location.pathname}`);
+  useLayoutEffect(() => {
+    const previous = transition.current;
+    const node = panel.current;
+    if (!previous || !node) return;
+    transition.current = null;
+    if (!paused) {
+      const timing = { duration: 270, easing: "cubic-bezier(.23,1,.32,1)" };
+      node.animate({ height: [previous.height + "px", node.scrollHeight + "px"] }, timing);
+      node.firstElementChild?.animate([
+        { opacity: 0, transform: `translateY(${previous.direction * 9}px)` },
+        { opacity: 1, transform: "none" },
+      ], timing);
     }
-    goToStep(step + 1);
+    heading.current?.focus();
+  }, [step, paused]);
+
+  async function goToStep(next: number) {
+    const node = panel.current;
+    if (!node || transition.current) return;
+    const direction = Math.sign(next - step);
+    transition.current = { height: node.getBoundingClientRect().height, direction };
+    if (!paused) {
+      const exit = node.firstElementChild!.animate(
+        { opacity: 0, transform: `translateY(${direction * -9}px)` },
+        { duration: 155, easing: "ease-in", fill: "forwards" },
+      );
+      await exit.finished.catch(() => {});
+    }
+    if (next === 3 && !pageUrl) setPageUrl(window.location.origin + window.location.pathname);
+    setPhoneError("");
+    setStep(next);
   }
 
   function composeEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (transition.current) return;
     let body = message;
     if (phone.trim()) {
       const code = countryCode === "other" ? customCode.trim().replace(/^\+/, "") : countryCode;
@@ -114,32 +134,37 @@ function ContactQuestions() {
   }
 
   return (
-    <div id="contact-form" className="contact-form-area" tabIndex={-1} aria-labelledby="contact-form-title" data-scroll-reveal>
-      <div className="contact-form-heading">
-        <span className="contact-form-mark"><Mail size={21} aria-hidden="true" /></span>
-        <h3 id="contact-form-title">Tell me about your project</h3>
+    <div id="contact-form" className="contact-form-area" role="region" aria-labelledby="contact-question" data-scroll-reveal>
+      <div className="contact-progress">
+        <span id="contact-progress">0{Math.min(step, 3)} / 03</span>
+        <span aria-hidden="true"><span style={{ transform: `scaleX(${Math.min(step, 3) / 3})` }} /></span>
       </div>
-      <div className="contact-fields">
-        <div className="contact-progress">
-          <span id="contact-progress">{step <= 3 ? `Step ${step} of 3` : "All steps complete"}</span>
-          <span className="contact-progress-dots" aria-hidden="true">
-            {[1, 2, 3].map(index => (
-              <span key={index} data-state={index < step ? "complete" : index === step ? "current" : undefined} />
-            ))}
-          </span>
-        </div>
+      <div className="contact-fields" ref={panel}>
         <div className="contact-step" key={step}>
-          <h4 className="contact-question" ref={heading} tabIndex={-1} aria-describedby="contact-progress">
-            {step === 1 ? "What do you need?" : step === 2 ? "How big is the project?" : step === 3 ? "What’s your WhatsApp number?" : "Your draft is ready"}
-          </h4>
+          <h3 className="contact-question" id="contact-question" ref={heading} tabIndex={-1} aria-describedby="contact-progress">
+            {step === 1 ? "What are you working on?" : step === 2 ? "How big is the project?" : step === 3 ? "What’s your WhatsApp number?" : "Your draft is ready"}
+          </h3>
           {step < 3 && (
-            <div className="contact-options">
-              {answers.map(answer => (
-                <button key={answer} type="button" className="contact-field" aria-pressed={selected === answer} onClick={() => choose(answer)}>
-                  {answer}
-                </button>
-              ))}
-            </div>
+            <>
+              <p className="contact-step-note" id="choice-hint">
+                {step === 1 ? "Choose the option that fits your project best." : "A rough estimate is fine."}
+              </p>
+              <div className="contact-options" role="radiogroup" aria-labelledby="contact-question" aria-describedby="choice-hint">
+                {answers.map(answer => (
+                  <label className="contact-choice" key={answer}>
+                    <input type="radio" name="project-choice" value={answer} checked={selected === answer}
+                      onChange={() => step === 1 ? setService(answer) : setSize(answer)} />
+                    {answer}
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+                      <path pathLength="100" d="M3 13q3 2 6 6Q15 9 22 5" />
+                    </svg>
+                  </label>
+                ))}
+              </div>
+              <button type="button" className="button primary contact-next" disabled={!selected} onClick={() => goToStep(step + 1)}>
+                Continue <ArrowRight aria-hidden="true" />
+              </button>
+            </>
           )}
           {step === 3 && (
             <form className="contact-reply" onSubmit={composeEmail}>
@@ -179,7 +204,7 @@ function ContactQuestions() {
                   }}>Open WhatsApp <ArrowUpRight aria-hidden="true" /></a>
                 )}
               </div>
-              <a href="/privacy" className="contact-privacy">Privacy policy</a>
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="contact-privacy">Privacy policy</a>
             </form>
           )}
           {step === 4 && draft && (

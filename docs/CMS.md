@@ -2,7 +2,11 @@
 
 Open `/admin` and sign in with the owner account. On a supported browser, use **Install app** to open Kisu Studio from your home screen or desktop. Editing and publishing require a network connection. The admin service worker does not cache drafts, credentials, or authenticated responses.
 
-**Overview** shows the last seven UTC days of public page views. It stores seven rotating daily totals without visitor identifiers. The reserved counters stay out of the content lists and public gallery.
+**Overview** shows the last seven UTC days of public page views. It stores seven rotating daily totals without visitor identifiers. Tap a bar for the date, total and change from the previous day, when available. The reserved counters stay out of the content lists and public gallery.
+
+**Experience** at `/admin/experience` publishes to the homepage and résumé together. Enter the organization, role and description, with optional dates and HTTPS work link. Open an entry under **Added in Studio** to edit or unpublish it. These entries use reserved `studio-experience-<uuid>` project rows and appear above the original code-managed roles. They are excluded from project counts and lists.
+
+**Add photo → Upload multiple photos** accepts up to 20 images. Studio sends small batches and skips completed photos on retry. Keep the app open until publishing finishes.
 
 For an application instance, put the pooled connection string for a restricted runtime role in `PORTFOLIO_DATABASE_URL`. Use an owner role and a direct connection string for migrations. `CMS_AUTH_URL` must match the app origin, with HTTPS outside loopback. Use a random secret of at least 32 characters and set `CMS_OWNER_EMAIL` to the authorized owner. The application uses Better Auth with PostgreSQL sessions.
 
@@ -16,7 +20,7 @@ Use `/admin` to create entries, set their numeric positions, add images and desc
 
 Both lists have a **Rank** field. Lower numbers come first, and Rank saves update the public order for published items. Selected projects and the project archive are ordered separately. Concurrent changes to the same entry use its revision to guard against overwrites.
 
-For Gallery entries, choose **Hackathons**, **Certificates**, **Achievements**, or **Other** in the entry editor. Saving keeps the category on the draft. Publishing updates the category on the public Gallery. Older entries without a category appear under Other, with the existing NexByte photographs assigned to Hackathons and Achievements.
+For Gallery entries, choose **Hackathons**, **Certificates**, **Achievements**, or **Other** in the entry editor. Saving keeps the category on the draft. Publishing updates the category on the public Gallery. Older entries without a category appear under Other, with the existing Team NexByte photographs assigned to Hackathons and Achievements.
 
 Use **Photo library** and **Upload photo** to add a file from your device. Studio resizes large photos before sending them and can convert HEIC when your browser supports decoding it. Use **Image options** for a public Cloudinary or Google Drive image URL, alt text, or a caption. Google Drive requires a file shared with **Anyone with the link**. Images are converted to WebP and stored privately until published. The default stores images in PostgreSQL, or in the configured private S3 bucket. To enable Cloudinary as an upload destination, set `CMS_CLOUDINARY_CLOUD_NAME`, `CMS_CLOUDINARY_API_KEY`, and `CMS_CLOUDINARY_API_SECRET`. Cloudinary uploads use authenticated delivery. For a PDF or other document on Google Drive, use **Document link** on a gallery entry. You can publish the link with a cover image or as a document card.
 

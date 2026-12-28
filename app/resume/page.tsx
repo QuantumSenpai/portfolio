@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { aboutSection, email, experiences, githubSection, socials } from "@/lib/data";
+import { aboutSection, email, githubSection, socials } from "@/lib/data";
+import { getPortfolio } from "@/lib/cms-public";
 import { Nav } from "@/components/nav";
 import { canonical } from "@/lib/seo";
 import { Footer } from "@/components/footer";
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: [canonical("/opengraph-image")] },
 };
 
-export default function ResumePage() {
+export default async function ResumePage() {
+  const { experiences } = await getPortfolio();
   return (
     <>
       <Nav />
@@ -29,7 +31,15 @@ export default function ResumePage() {
         </header>
         <div className="case-body">
           <section><h2>Education</h2><p>{aboutSection.education.line}</p></section>
-          {experiences.map((entry) => <section key={entry.id}><p className="eyebrow">{entry.dates}</p><h2>{entry.role}</h2><p>{entry.org}</p><ul>{entry.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul></section>)}
+          {experiences.map(entry => (
+            <section key={entry.id}>
+              <h2>{entry.org}</h2>
+              <p>{entry.role}</p>
+              {entry.dates && <p className="eyebrow">{entry.dates}</p>}
+              <ul>{entry.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>
+              {entry.work && <a className="text-link" href={entry.work.url}>{entry.work.label} ↗</a>}
+            </section>
+          ))}
         </div>
       </main>
       <Footer />

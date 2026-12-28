@@ -1,26 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, BrainCircuit, Cloud, Film, GraduationCap, MessageSquareText, Play } from "lucide-react";
-import { aboutSection, experiences } from "@/lib/data";
+import { ArrowUpRight, BrainCircuit, Cloud, Film, GraduationCap, MessageSquareText } from "lucide-react";
+import { aboutSection, type ExperienceEntry } from "@/lib/data";
 import { technologyGroups, technologyLinks } from "@/lib/technology";
-import type { PortfolioProject } from "@/lib/portfolio-content";
 import { Signature } from "./monogram";
 import { HandNote } from "./hand-note";
-import { ExperienceTimeline } from "./experience-motion";
 import { AnimatedDetails } from "./animated-details";
-
-const recentProjects = [
-  { summary: "Local-network compute", mark: "/work/kamui-mark.webp", slug: "kamui-cloud" },
-  { summary: "Browser-local workspace", mark: "/work/orbit.svg", slug: "orbit" },
-] as const;
 
 const topicIcons = { text: MessageSquareText, brain: BrainCircuit, cloud: Cloud };
 
-export function AboutChapter({ projects }: { projects: PortfolioProject[] }) {
-  const highlights = recentProjects.flatMap(item => {
-    const project = projects.find(project => project.slug === item.slug && project.featured);
-    return project ? [{ ...item, title: project.title }] : [];
-  });
+export function AboutChapter() {
   return (
     <section id="about" tabIndex={-1} className="about-panel" aria-labelledby="about-title">
       <div className="shell editorial-layout">
@@ -28,16 +17,6 @@ export function AboutChapter({ projects }: { projects: PortfolioProject[] }) {
           <div className="chapter-lockup"><h2 id="about-title" className="chapter-title">About<span>.</span></h2>
             <HandNote arrow>From West Bengal, India</HandNote>
           </div>
-          {highlights.length > 0 && <div className="about-projects" id="building">
-            <h3>Recent builds</h3>
-            {highlights.map(project => (
-              <Link href={`/work/${project.slug}`} prefetch={false} key={project.slug}>
-                <Image src={project.mark} alt="" width={38} height={38} />
-                <span><strong>{project.title}</strong><small>{project.summary}</small></span>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>}
           <div className="about-education">
             <GraduationCap size={20} aria-hidden="true" />
             <div><h3>Education</h3><p>{aboutSection.education.line}</p></div>
@@ -45,7 +24,7 @@ export function AboutChapter({ projects }: { projects: PortfolioProject[] }) {
         </div>
         <div className="about-copy">
           <p>I’m Krishnendu Adak, a full-stack developer and video editor from West Bengal, India. I publish my work as Kisu Dev and Kyzenn.</p>
-          <p>I build full-stack applications, work on applied machine learning, and make tools for developers. I also edit video and design motion graphics.</p>
+          <p>I build web apps with React, Next.js and TypeScript, and work on applied machine learning. I also edit YouTube videos and short-form reels, from the first cut to motion graphics.</p>
           <div className="about-signoff"><Signature /><Link className="home-action" prefetch={false} href="/resume">View résumé <ArrowUpRight aria-hidden="true" /></Link></div>
         </div>
         <section className="about-toolkit" id="expertise" tabIndex={-1} aria-label="Technology stack">
@@ -79,35 +58,40 @@ export function AboutChapter({ projects }: { projects: PortfolioProject[] }) {
   );
 }
 
-export function EditorialSections() {
+export function EditorialSections({ experiences }: { experiences: ExperienceEntry[] }) {
   return (
     <section id="experience" tabIndex={-1} className="experience-panel" aria-labelledby="experience-title">
       <div className="shell editorial-layout">
         <div className="chapter-lockup"><h2 id="experience-title" className="chapter-title">Experience<span>.</span></h2>
-          <HandNote arrow>Research &amp; video production</HandNote>
+          <HandNote arrow>Research, editing & community</HandNote>
         </div>
-        <ExperienceTimeline>
-          {experiences.map((item) => (
-            <li id={item.id} key={item.id}>
+        <ol className="experience-list">
+          {experiences.map(item => (
+            <li id={item.id} key={item.id} data-scroll-reveal
+              data-featured={item.id === "nit-durgapur" || item.id === "ramkrishna" || undefined}>
               <span className="timeline-mark">
-                {item.id === "nit-durgapur"
-                  ? <Image src="/journey/nit-durgapur-emblem.webp" alt="" width={36} height={36} />
-                  : item.id === "investor-insights" ? <Play size={17} aria-hidden="true" /> : <Film size={17} aria-hidden="true" />}
+                {item.logo ? <Image src={item.logo} alt="" width={44} height={44} unoptimized />
+                  : <Film size={18} aria-hidden="true" />}
               </span>
-              <p className="timeline-date">{item.dates}</p>
-              <h3>{item.role}</h3>
-              <p>{item.org}{item.location && ` · ${item.location}`}</p>
-              <AnimatedDetails className="editorial-details" id={item.id === "nit-durgapur" ? "research" : undefined}
-                summary={item.id === "nit-durgapur" ? "Research details" : "Role details"}>
-                <div className="experience-detail-body">
-                {item.summary && <p>{item.summary}</p>}
-                <ul>{item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
-                {item.id === "nit-durgapur" && <Link prefetch={false} className="home-action" href="/work/alzheimers-mri-classifier">Research case study <ArrowUpRight aria-hidden="true" /></Link>}
-                </div>
-              </AnimatedDetails>
+              <h3>{item.org}</h3>
+              <p className="timeline-role">{item.role}</p>
+              {(item.dates || item.location) && (
+                <p className="timeline-date">{[item.dates, item.location].filter(Boolean).join(" · ")}</p>
+              )}
+              <p className="timeline-summary">{item.summary ?? item.bullets[0]}</p>
+              {item.work && (
+                <a href={item.work.url} className="home-action" aria-label={`${item.work.label} — ${item.org}`}
+                  target="_blank" rel="noopener noreferrer">{item.work.label} <ArrowUpRight aria-hidden="true" /></a>
+              )}
+              {item.summary && (
+                <AnimatedDetails className="editorial-details" id={item.id === "nit-durgapur" ? "research" : undefined}
+                  summary={item.id === "nit-durgapur" ? "Research details" : "Role details"}>
+                  <ul>{item.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}</ul>
+                </AnimatedDetails>
+              )}
             </li>
           ))}
-        </ExperienceTimeline>
+        </ol>
       </div>
     </section>
   );

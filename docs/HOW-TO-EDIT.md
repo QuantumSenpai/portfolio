@@ -28,7 +28,6 @@ Fields marked OPTIONAL can be left out completely.
   role: "Frontend Developer",      // required
   description: "One line about it.",// required
   tags: ["HTML", "CSS", "JS"],      // required, max 3
-  featured: true,                  // required — only featured rows are shown
   category: "web",                 // OPTIONAL — "web" | "dsa" | "ml" | "game"
   image: "/work/my-project.webp",  // OPTIONAL — "/work/x.webp" or a full https URL
   liveUrl: "https://example.com",  // OPTIONAL
@@ -40,12 +39,9 @@ Fields marked OPTIONAL can be left out completely.
 Use a concise description and up to three stack tags. The image may be a local
 path or a remote URL from a host allowed in `next.config.ts`.
 
-### Exhibition and case studies
+### Selected work
 
-`exhibitionOrder` in `lib/data.ts` lists the project slugs in the stacked gallery. Other featured projects appear in the archive. Each featured
-project gets a route at `/work/<slug>`. Add sourced engineering details to
-`lib/case-studies.ts`; projects without those details render a short project
-record. The principal case studies and journal use verified status labels.
+The outcomes in `components/work.tsx` define the four selected projects. Other published projects appear under More on GitHub.
 
 ### repo → `reposSection.repos[]`
 

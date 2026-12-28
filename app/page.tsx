@@ -25,7 +25,7 @@ async function Activity() {
 }
 
 export default async function Home() {
-  const { projects, gallery } = await getPortfolio();
+  const { projects, gallery, experiences } = await getPortfolio();
   return (
     <>
       <Nav home />
@@ -34,14 +34,16 @@ export default async function Home() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd }} />
         <Hero />
         <Work projects={projects} />
-        <AboutChapter projects={projects} />
-        <EditorialSections />
+        <AboutChapter />
+        <EditorialSections experiences={experiences} />
         <GithubChapter>
           <Suspense fallback={null}><CurrentRepository /></Suspense>
           <Suspense fallback={<p className="github-fallback" role="status">Loading contribution data…</p>}><Activity /></Suspense>
         </GithubChapter>
         <Gallery entries={gallery} />
-        <div className="gallery-reel" id="reel" tabIndex={-1}><Reel /></div>
+        <div id="reel" tabIndex={-1}>
+          <div className="gallery-reel"><Reel /></div>
+        </div>
         <Contact />
       </PortfolioMotion>
       <Footer home />

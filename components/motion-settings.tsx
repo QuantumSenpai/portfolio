@@ -13,14 +13,13 @@ const posterEntrance = `(() => {
   const root = document.documentElement;
   let timer;
   const home = () => location.pathname === "/";
-  const studio = () => /^\\/admin(?:\\/|$)/.test(location.pathname);
   const finish = () => {
     clearTimeout(timer);
     root.removeAttribute("data-opening");
   };
   const replay = window.replayKisuOpening = () => {
     if (root.hasAttribute("data-opening") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!studio() && !home()) return;
+    if (!home()) return;
     try { if (localStorage.getItem(${JSON.stringify(storageKey)}) === "true") return; } catch {}
     clearTimeout(timer);
     root.setAttribute("data-opening", "");
@@ -88,7 +87,7 @@ export function MotionSettings({ children }: { children: ReactNode }) {
     lastPath.current = pathname;
     if (pathname === previous) return;
     document.documentElement.removeAttribute("data-opening");
-    if (pathname === "/" || (pathname === "/admin" && !previous?.startsWith("/admin"))) window.replayKisuOpening?.();
+    if (pathname === "/") window.replayKisuOpening?.();
   }, [pathname]);
 
   return (

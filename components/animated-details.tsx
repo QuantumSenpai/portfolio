@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useMotionPaused } from "./motion-settings";
 
 const current = new WeakMap<HTMLDetailsElement, Animation>();
@@ -16,6 +16,9 @@ function animateDetails(element: HTMLDetailsElement, opening: boolean) {
     + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
 
   if (!opening && name) element.removeAttribute("name");
+  const content = summary.nextElementSibling as HTMLElement;
+  if (!opening && content.contains(document.activeElement)) summary.focus();
+  content.inert = !opening;
   element.open = true;
   if (opening && name) element.setAttribute("name", name);
   element.toggleAttribute("data-disclosure-closing", !opening);
@@ -24,13 +27,14 @@ function animateDetails(element: HTMLDetailsElement, opening: boolean) {
   element.style.overflow = "clip";
 
   const motion = element.animate({ height: [`${start}px`, `${end}px`] }, {
-    duration: opening ? 245 : 185,
+    duration: opening ? 280 : 210,
     easing: "cubic-bezier(.23, 1, .32, 1)",
   });
   current.set(element, motion);
   motion.onfinish = () => {
     if (current.get(element) !== motion) return;
     element.open = opening;
+    content.inert = false;
     if (name) element.setAttribute("name", name);
     element.style.removeProperty("overflow");
     element.removeAttribute("data-disclosure-closing");
@@ -50,7 +54,8 @@ type Props = {
   children: ReactNode;
 };
 
-export function AnimatedDetails({ id, className, name, initiallyOpen, summary, summaryLabel, closeOnEscape, children }: Props) {
+export function AnimatedDetails({ id, className, name, initiallyOpen, summary, summaryLabel, closeOnEscape = true, children }: Props) {
+  const contentId = useId();
   const ref = useRef<HTMLDetailsElement>(null);
   const paused = useMotionPaused();
 
@@ -71,7 +76,7 @@ export function AnimatedDetails({ id, className, name, initiallyOpen, summary, s
         if (paused || !element.animate) element.open = false;
         else animateDetails(element, false);
       }}>
-      <summary aria-label={summaryLabel} onClick={event => {
+      <summary aria-controls={contentId} aria-label={summaryLabel} onClick={event => {
         const element = ref.current;
         if (!element || paused || !element.animate) return;
         event.preventDefault();
@@ -85,7 +90,7 @@ export function AnimatedDetails({ id, className, name, initiallyOpen, summary, s
         }
         animateDetails(element, opening);
       }}>{summary}</summary>
-      {children}
+      <div id={contentId} className="disclosure-body">{children}</div>
     </details>
   );
 }

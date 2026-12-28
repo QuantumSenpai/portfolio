@@ -12,7 +12,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const chapters = [
   ["top", "Home"], ["work", "Projects"], ["about", "About"], ["experience", "Experience"], ["github", "GitHub"],
-  ["gallery", "Achievements & gallery"], ["reel", "Reel & videos"], ["contact", "Contact"],
+  ["gallery", "Achievements & gallery"], ["reel", "Video editing"], ["contact", "Contact"],
 ] as const;
 
 function MotionPreferences() {
@@ -31,7 +31,6 @@ function MotionPreferences() {
 
 export function HomeNav({ home = false }: { home?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState<string>("top");
 
@@ -42,7 +41,7 @@ export function HomeNav({ home = false }: { home?: boolean }) {
       const element = document.getElementById(id);
       return element && element.getBoundingClientRect().top < Math.max(145, window.innerHeight * .26);
     }).at(-1);
-    setActive(section?.[0] ?? (location.pathname.startsWith("/work/") ? "work" : "top"));
+    setActive(section?.[0] ?? "top");
     setExpanded(true);
     drawer.showModal();
     drawer.querySelector<HTMLButtonElement>("[data-drawer-close]")?.focus({ preventScroll: true });
@@ -60,14 +59,14 @@ export function HomeNav({ home = false }: { home?: boolean }) {
         <a className="identity" aria-label="Krishnendu Adak, home" href={home ? "#top" : "/#top"}><Monogram /></a>
         <div className="header-controls">
           <ThemeToggle />
-          <button type="button" className="drawer-toggle" aria-label="Open navigation" aria-expanded={expanded} aria-controls="chapter-drawer"
-            onClick={openMenu} ref={menuButton}>
+          <button type="button" className="drawer-toggle" aria-label="Open navigation menu" aria-expanded={expanded} aria-controls="chapter-drawer"
+            onClick={openMenu}>
             <span>Menu</span><span className="drawer-glyph" aria-hidden="true"><i /><i /></span>
           </button>
         </div>
       </div>
       <dialog id="chapter-drawer" ref={dialog} className="chapter-drawer" aria-label="Site menu"
-        onClose={() => { setExpanded(false); menuButton.current?.focus({ preventScroll: true }); }}
+        onClose={() => setExpanded(false)}
         onClick={event => {
           if (event.target !== event.currentTarget) return;
           const bounds = event.currentTarget.getBoundingClientRect();

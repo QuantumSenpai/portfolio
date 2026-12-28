@@ -1,18 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight, LockKeyhole } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Signature } from "./monogram";
 import { KisuWordmark } from "./kisu-mark";
 import { email, socials } from "@/lib/data";
-
-function AdminShortcut() {
-  return (
-    <Link className="admin-shortcut" prefetch={false} href="/admin">
-      <LockKeyhole size={13} aria-hidden="true" />
-      Admin
-      <ArrowUpRight size={12} aria-hidden="true" />
-    </Link>
-  );
-}
 
 export function Footer({ home = false }: { home?: boolean }) {
   if (home) return (
@@ -36,7 +26,6 @@ export function Footer({ home = false }: { home?: boolean }) {
             <KisuWordmark className="closing-wordmark" />
           </a>
         </div>
-        <div className="footer-end"><AdminShortcut /></div>
       </div>
     </footer>
   );
@@ -54,7 +43,6 @@ export function Footer({ home = false }: { home?: boolean }) {
           <Link prefetch={false} href="/#github">Activity</Link>
           <Link prefetch={false} href="/privacy">Privacy</Link>
           {socials.map(({ label, url }) => <a key={url} href={url}>{label} <ArrowUpRight /></a>)}
-          <AdminShortcut />
         </nav>
       </div>
     </footer>

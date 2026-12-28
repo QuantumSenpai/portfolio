@@ -33,7 +33,9 @@
   padding: clamp(2rem, 5vw, 3rem) 1.5rem;
   text-align: center;
   background: var(--admin-panel);
-  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
   transition: border-color 160ms, background-color 160ms;
 }
 

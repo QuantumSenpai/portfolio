@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Play, X } from "lucide-react";
 import { reelSection, videos, type ReelVideo } from "@/lib/data";
+import { closeDialog } from "./close-dialog";
+import { useMotionPaused } from "./motion-settings";
 import { HandNote } from "./hand-note";
 
 const poster = (video: ReelVideo) => video.thumb ?? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
@@ -11,6 +13,7 @@ const featured = videos.filter(video => video.kind === "video");
 const shorts = videos.filter(video => video.kind === "short");
 
 export function Reel() {
+  const paused = useMotionPaused();
   const [active, setActive] = useState<ReelVideo | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -33,9 +36,9 @@ export function Reel() {
       </div>
       <div className="reel-program">
         <figure className="reel-feature">
-          <button className="reel-poster" type="button" aria-label={`Open player: ${lead.title}`}
+          <button className="reel-poster" type="button" aria-label={`Play edit: ${lead.title}`}
             onClick={event => openPlayer(lead, event.currentTarget)}>
-            <Image src={poster(lead)} alt="" fill quality={85} sizes="(max-width: 680px) 92vw, (max-width: 950px) 88vw, 62vw" />
+            <Image src={poster(lead)} alt="" fill quality={85} sizes="(max-width: 920px) 90vw, min(60vw, 1080px)" />
             <span><Play aria-hidden="true" /> Play edit</span>
           </button>
           <figcaption><strong>{lead.title}</strong><span>{lead.caption}</span></figcaption>
@@ -43,9 +46,9 @@ export function Reel() {
         <div className="reel-selection">
           {otherEdits.map(video => (
             <figure key={video.id}>
-              <button className="reel-poster" type="button" aria-label={`Open player: ${video.title}`}
+              <button className="reel-poster" type="button" aria-label={`Play edit: ${video.title}`}
                 onClick={event => openPlayer(video, event.currentTarget)}>
-                <Image src={poster(video)} alt="" fill quality={85} sizes="(max-width: 680px) 92vw, (max-width: 950px) 45vw, 30vw" />
+                <Image src={poster(video)} alt="" fill quality={85} sizes="(max-width: 660px) 90vw, (max-width: 920px) 45vw, min(30vw, 540px)" />
                 <span><Play aria-hidden="true" /> Play edit</span>
               </button>
               <figcaption><strong>{video.title}</strong><span>{video.caption}</span></figcaption>
@@ -63,7 +66,7 @@ export function Reel() {
             return <li key={video.id}>
               <button type="button" className="reel-poster shorts-poster" aria-label={`Open short: ${title}`}
                 onClick={event => openPlayer(video, event.currentTarget)}>
-                <Image src={poster(video)} alt="" fill sizes="(max-width: 550px) 44vw, (max-width: 920px) 22vw, 190px" />
+                <Image src={poster(video)} alt="" fill sizes="(max-width: 550px) 44vw, (max-width: 920px) 22vw, min(11vw, 190px)" />
                 <span><Play size={15} aria-hidden="true" /></span>
               </button>
               <p>{title}</p>
@@ -72,8 +75,9 @@ export function Reel() {
         </ul>
       </div>
       <dialog className={`portfolio-dialog reel-dialog${active?.kind === "short" ? " short-dialog" : ""}`} ref={dialog} aria-label={active?.title ?? "Video player"}
-        onClose={() => { setActive(null); trigger.current?.focus(); }}>
-        <div className="dialog-head"><span>{active?.title}</span><button type="button" aria-label="Close player" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button></div>
+        onCancel={event => { event.preventDefault(); closeDialog(dialog.current, paused); }}
+        onClose={() => { dialog.current?.removeAttribute("data-closing"); setActive(null); trigger.current?.focus({ preventScroll: true }); }}>
+        <div className="dialog-head"><span>{active?.title}</span><button type="button" aria-label="Close player" onClick={() => closeDialog(dialog.current, paused)}><X aria-hidden="true" /></button></div>
         {active && <iframe src={`https://www.youtube-nocookie.com/embed/${active.id}?rel=0`} title={active.title}
           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
       </dialog>

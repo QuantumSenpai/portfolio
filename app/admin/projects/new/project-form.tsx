@@ -39,8 +39,6 @@ export function ProjectForm({ action }: { action: (form: FormData) => Promise<st
     <label>Description<textarea name="description" rows={4} maxLength={3000} required /></label>
     <label>Live URL <small>Optional</small><input type="url" name="liveUrl" maxLength={1000} /></label>
     <label>Rank <small>Leave blank to place it last.</small><input name="rank" type="number" min={0} max={9999} /></label>
-    <label className="admin-check"><input type="checkbox" name="selected" defaultChecked /> Show in selected work</label>
-    <label className="admin-check"><input type="checkbox" name="caseStudy" defaultChecked /> Enable case study</label>
     {message && <p role="alert">{message}</p>}
     <div className="actions">
       <button className="button primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Publish"} <ArrowUpRight size={17} aria-hidden="true" /></button>

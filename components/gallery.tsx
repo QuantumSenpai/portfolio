@@ -5,6 +5,7 @@ import { ArrowUpRight, FileBadge, Maximize2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { entryCover, galleryCategories, galleryCategory, type GalleryCategory, type MediaAsset, type PublishedEntry } from "@/lib/portfolio-content";
 import { HandNote } from "./hand-note";
+import { closeDialog } from "./close-dialog";
 import { useMotionPaused } from "./motion-settings";
 import { cloudinaryImageLoader, cloudinaryImageSource } from "@/lib/cloudinary-image";
 
@@ -40,23 +41,7 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
   }
 
   function closePreview() {
-    const panel = dialog.current;
-    if (!panel?.open || panel.hasAttribute("data-closing")) return;
-    if (paused || !panel.animate) {
-      panel.close();
-      return;
-    }
-    const { opacity, transform } = getComputedStyle(panel);
-    panel.dataset.closing = "";
-    const motion = panel.animate([
-      { opacity, transform },
-      { opacity: 0, transform: "translateY(12px) scale(.98)" },
-    ], { duration: 170, easing: "cubic-bezier(.23, 1, .32, 1)", fill: "forwards" });
-    const finish = () => {
-      panel.close();
-      motion.cancel();
-    };
-    void motion.finished.then(finish, finish);
+    closeDialog(dialog.current, paused);
   }
 
   const frames = entries.flatMap<GalleryFrame>(({ slug, document }) => {
@@ -98,9 +83,11 @@ export function Gallery({ entries }: { entries: PublishedEntry[] }) {
             <article className={frame.category === "certificates" ? "gallery-frame certificate-frame" : "gallery-frame"}
               id={frame.slug === "certificates" ? "certificates" : undefined} key={frame.slug}>
               <button type="button" className={`gallery-tile${frame.cover ? "" : " gallery-document"}`} aria-haspopup="dialog"
-                aria-label={`Preview ${frame.title}`} onClick={event => openPreview(frame, event.currentTarget)}>
+                onClick={event => openPreview(frame, event.currentTarget)}>
                 {frame.cover ? <Image src={frame.cover.src} alt="" fill {...deliveryOptions(frame.cover)}
-                  sizes={index === 0 ? "(max-width: 920px) 92vw, 62vw" : "(max-width: 550px) 92vw, (max-width: 920px) 45vw, 31vw"} />
+                  sizes={visible.length === 1 ? "min(90vw, 576px)" : index === 0 && visible.length >= 3
+                    ? "(max-width: 920px) 90vw, min(60vw, 1080px)"
+                    : "(max-width: 920px) 45vw, min(30vw, 540px)"} />
                   : <FileBadge className="gallery-document-icon" size={56} strokeWidth={1.15} aria-hidden="true" />}
                 <span className="gallery-tile-label">
                   <small>{galleryCategories[frame.category]}</small>

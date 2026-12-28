@@ -43,8 +43,6 @@ export default async function EditEntry({ params, searchParams }: Props) {
         {kind === "project" && <>
           <label>Live URL<input name="liveUrl" type="url" defaultValue={draft.liveUrl} /></label>
           <label>Source URL<input name="sourceUrl" type="url" defaultValue={draft.sourceUrl} /></label>
-          <label className="admin-check"><input name="selected" type="checkbox" defaultChecked={draft.selected} />Show in selected work</label>
-          <label className="admin-check"><input name="caseStudy" type="checkbox" defaultChecked={draft.caseStudy} />Enable case study</label>
         </>}
         {kind === "gallery" && <>
           <label>Gallery category

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   poweredByHeader: false,
   compress: true,
   // Chromium discovers the admin manifest only when its link is inside the head.
@@ -18,6 +19,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
 
     ],
+  },
+  async redirects() {
+    return [{ source: "/work/:path((?!.*\\.(?:webp|svg|webm|mp4)$).*)?", destination: "/#work", permanent: true }];
   },
   async headers() {
     return [

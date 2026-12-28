@@ -21,8 +21,6 @@ import {
   workSection,
 } from "./data";
 
-const SECTION_IDS = ["work", "experience", "about", "reel", "contact"];
-
 function error(where: string, message: string) {
   console.error(`[data] ${where} — ${message}`);
 }
@@ -58,26 +56,6 @@ function checkUrl(where: string, field: string, value: unknown, required = false
   }
 }
 
-function checkAnchor(where: string, field: string, value: unknown) {
-  if (value === undefined) return;
-  if (!isFilled(value)) {
-    error(where, `"${field}" must be a non-empty string`);
-    return;
-  }
-  if (!value.startsWith("#")) {
-    error(where, `"${field}" must be an internal anchor like "#experience"`);
-    return;
-  }
-  if (!SECTION_IDS.includes(value.slice(1))) {
-    error(
-      where,
-      `"${field}" points at "${value}" but there is no section with that id (known ids: ${SECTION_IDS.join(
-        ", "
-      )})`
-    );
-  }
-}
-
 function checkDuplicates(where: string, values: string[], field: string) {
   const seen = new Set<string>();
   for (const value of values) {
@@ -96,9 +74,6 @@ function validateProjects() {
     if (!isFilled(project.year)) error(where, `"year" is required`);
     if (!isFilled(project.role)) error(where, `"role" is required`);
     if (!isFilled(project.description)) error(where, `"description" is required`);
-    if (typeof project.featured !== "boolean") {
-      error(where, `"featured" must be true or false`);
-    }
     if (!Array.isArray(project.tags) || project.tags.length === 0) {
       error(where, `"tags" must be a non-empty array`);
     } else if (project.tags.length > 3) {
@@ -110,7 +85,6 @@ function validateProjects() {
 
     checkUrl(where, "liveUrl", project.liveUrl);
     checkUrl(where, "repoUrl", project.repoUrl);
-    checkAnchor(where, "caseStudyHref", project.caseStudyHref);
     if (project.image !== undefined && !isFilled(project.image)) {
       error(where, `"image" must be a non-empty string`);
     }
@@ -169,7 +143,7 @@ function validateExperiences() {
     if (!isFilled(entry.id)) error(where, `"id" is required`);
     if (!isFilled(entry.role)) error(where, `"role" is required`);
     if (!isFilled(entry.org)) error(where, `"org" is required`);
-    if (!isFilled(entry.dates)) error(where, `"dates" is required`);
+    if (entry.dates !== undefined && !isFilled(entry.dates)) error(where, `"dates" must not be empty`);
     if (!Array.isArray(entry.bullets) || entry.bullets.length === 0) {
       error(where, `"bullets" must be a non-empty array`);
     } else {

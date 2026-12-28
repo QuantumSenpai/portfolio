@@ -3,10 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import { EntryCover } from "@/components/entry-cover";
 import { InstallAdmin } from "./install";
 import { StudioNav } from "./studio-nav";
-import { AdminThemeToggle } from "./admin-theme-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { studioSession } from "@/lib/cms/auth";
 import "./admin.css";
 
@@ -24,14 +23,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const authenticated = await studioSession();
   return (
     <div className={`admin-surface${authenticated ? " studio-authenticated" : ""}`}>
-      <EntryCover />
       <div className="admin-shell">
         <nav className="admin-nav" aria-label="Admin">
-          <Link className="admin-brand" href="/admin"><Image src="/icon-192.png" alt="" width={38} height={38} /><span>Kisu Studio</span></Link>
+          <Link className="admin-brand" aria-label="Kisu Studio" href="/admin"><Image src="/kyzenn.svg" alt="" width={38} height={38} /><span>Kisu Studio</span></Link>
           <div className="admin-nav-actions">
             <InstallAdmin />
-            {authenticated && <AdminThemeToggle />}
-            <Link href="/" aria-label="View portfolio"><span>Portfolio</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+            {authenticated && <ThemeToggle />}
+            <Link href="/" prefetch={false} target="_blank" rel="noopener noreferrer" aria-label="View portfolio"><span>Portfolio</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
         </nav>
         {authenticated && <StudioNav />}

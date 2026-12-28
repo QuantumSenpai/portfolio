@@ -13,7 +13,7 @@ export const technologyGroups = [
     label: "Languages",
     tools: [
       ["Python", "python.svg"], ["JavaScript", "javascript.svg"], ["TypeScript", "typescript.svg"],
-      ["C", "c.svg"], ["C++", "cplusplus.svg"], ["Java", "java.svg"], ["Rust", "rust.svg"], ["Go", "go.svg"],
+      ["C", "c.svg"], ["C++", "cplusplus.svg"], ["Java", "java.svg"], ["Rust", "rust.svg"], ["Go language", "go.svg"],
     ],
   },
   {
@@ -70,7 +70,7 @@ export const technologyLinks: Record<Technology, string> = {
   "C++": "https://en.cppreference.com/w/cpp.html",
   Java: "https://dev.java/",
   Rust: "https://www.rust-lang.org/learn",
-  Go: "https://go.dev/doc/",
+  "Go language": "https://go.dev/doc/",
   HTML: "https://developer.mozilla.org/en-US/docs/Web/HTML",
   CSS: "https://developer.mozilla.org/en-US/docs/Web/CSS",
   "Tailwind CSS": "https://tailwindcss.com/docs",
@@ -110,7 +110,7 @@ export const technologyLinks: Record<Technology, string> = {
   Linux: "https://www.kernel.org/doc/html/latest/",
   "Kali Linux": "https://www.kali.org/docs/",
   OpenTUI: "https://github.com/anomalyco/opentui",
-  Uvicorn: "https://www.uvicorn.org/",
+  Uvicorn: "https://uvicorn.dev/",
   "VS Code": "https://code.visualstudio.com/docs",
   Postman: "https://learning.postman.com/",
   Vercel: "https://vercel.com/docs",

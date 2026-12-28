@@ -11,7 +11,7 @@ type Sakuga = {
   at: (element: Element, x?: number, y?: number) => Point;
   burst: (x: number, y: number, options: { r: number; spikes: number; life: number }) => void;
   puff: (x: number, y: number, options: { n: number; size: number; vx: number; vy: number; life: number }) => void;
-  slash: (x: number, y: number, options: { len: number; ang: number; life: number; thick: number }) => void;
+  slash: (x: number, y: number, options: { len: number; ang: number; life: number; thick: number; col?: string }) => void;
   ticks: (x: number, y: number, options: { n: number; r: number; len: number; dir: number; life: number }) => void;
   kira: (x: number, y: number, options: { r: number; life: number }) => void;
   sfx: (word: string, x: number, y: number, options: { size: number; life: number }) => void;
@@ -135,9 +135,16 @@ export function SakugaMotion() {
     function change(event: Event) {
       const target = event.target;
       if (!(target instanceof HTMLInputElement) || !target.checked ||
-        !target.matches(".kinetic-home input[type=checkbox], .admin-surface input:is([type=checkbox], [type=radio])")) return;
+        !target.matches(".contact-choice input, .kinetic-home input[type=checkbox], .admin-surface input:is([type=checkbox], [type=radio])")) return;
       void loadSakuga().then(fx => {
         if (!enabled(target, fx) || target.closest("dialog[open]")) return;
+        if (target.closest(".contact-choice")) {
+          const { x, y } = fx.at(target, .93, .65);
+          if (y >= scrollY && y <= scrollY + innerHeight) {
+            fx.slash(x, y, { len: 22, ang: -.65, life: .22, thick: 2, col: "#a9cbed" });
+          }
+          return;
+        }
         palette(fx);
         const { x, y } = fx.at(target, .88, .2);
         fx.ticks(x, y, { n: 3, r: 7, len: 5, dir: -.8, life: .26 });

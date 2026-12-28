@@ -14,7 +14,6 @@
 | `public/work/{fraudlens,orbit,ocquota,pagesift,origintrace}.webp` | Retained authentic product screenshots, fixture previews or repository samples. |
 | `public/profile.jpg` | Existing genuine profile photograph. |
 | `public/journey/nexbyte-{award,team}.webp` | Genuine Hacktoberfest × AKI Hacks photos, cropped from the user’s original. |
-| `public/journey/vbyld-participation.webp` | Genuine MY Bharat event participation certificate, dated 17 September 2026. The original showed no separate verification URL. |
 | `lib/data.ts` video entries | Original edits from the user’s YouTube channel, with click-to-load embeds and source orientation retained. |
 | `public/technology` | Simple Icons SVG marks with the CC0 text retained. Java uses Devicon’s SVG and corresponding license. |
 | `docs/licenses` | Fontsource copies of the SIL Open Font License for Instrument Sans, Geist and Geist Mono. |

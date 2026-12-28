@@ -14,6 +14,7 @@ export default async function AddGalleryPhoto({ searchParams }: { searchParams: 
   return <main className="admin-photo-page">
     <Link className="admin-back" href={`/admin/gallery?section=${category}`}><ArrowLeft size={16} aria-hidden="true" /> {galleryCategories[category]}</Link>
     <h1>Add photo</h1>
+    <Link className="admin-back" href={`/admin/add-gallery/bulk?section=${category}`}>Upload multiple photos ↗</Link>
     <GalleryPhotoForm category={category} action={publishGalleryPhoto.bind(null, randomUUID())} />
   </main>;
 }

@@ -1,5 +1,6 @@
 const notices: Record<string, string> = {
   invalid: "Check the title, URL, position, and selected values.",
+  "bulk-published": "Photos published.",
   saved: "Draft saved.",
   published: "Published changes are live.",
   "rank-saved": "Rank updated.",

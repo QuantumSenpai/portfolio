@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { ProjectPreview } from "./project-preview";
 import type { Project } from "@/lib/data";
 
@@ -28,10 +27,9 @@ export function ProjectMedia({ project }: { project: Project }) {
   );
 }
 
-export function ProjectLinks({ project, caseLink = true }: { project: Project; caseLink?: boolean }) {
+export function ProjectLinks({ project }: { project: Project }) {
   return (
     <div className="actions project-links">
-      {caseLink && <Link prefetch={false} className="text-link" href={`/work/${project.slug}`}>Case study <ArrowRight /></Link>}
       {project.repoUrl && <a className="text-link" href={project.repoUrl}>Repository <ArrowUpRight /></a>}
       {project.distribution?.map(({ label, url }) => <a key={url} className="text-link" href={url}>{label} <ArrowUpRight /></a>)}
       {project.liveUrl && <a className="text-link" href={project.liveUrl}>{project.slug === "orbit" ? "Hosted preview" : "Live demo"} <ArrowUpRight /></a>}

@@ -261,7 +261,6 @@ export interface Project {
   role: string;
   description: string;
   tags: string[];
-  featured: boolean;
   status?: string;
   discipline?: string;
   image?: string;
@@ -270,7 +269,6 @@ export interface Project {
   distribution?: { label: string; url: string }[];
   liveUrl?: string;
   repoUrl?: string;
-  caseStudyHref?: string;
   category?: ProjectCategory;
 }
 
@@ -286,7 +284,6 @@ export const projects: Project[] = [
     discipline: "Distributed infrastructure",
     description: "A private cloud that pools the computers a small team already owns for shared storage, compute, model training and serving.",
     tags: ["Rust", "Go", "Python"],
-    featured: true,
     repoUrl: "https://github.com/nimbuslabs-dev/kamui-cloud",
   },
   {
@@ -300,7 +297,6 @@ export const projects: Project[] = [
     imageAlt: "Orbit’s Today view with demo priorities and the Earth centerpiece",
     description: "A space-inspired workspace for priorities, projects, ideas, reference material, and tailored LaTeX résumés.",
     tags: ["Next.js", "TypeScript", "Three.js"],
-    featured: true,
     liveUrl: "https://getorbitdesk.vercel.app",
     repoUrl: "https://github.com/QuantumSenpai/orbit",
   },
@@ -313,7 +309,6 @@ export const projects: Project[] = [
     discipline: "Mobile · On-device OCR",
     description: "An Android document wallet that reads scans on-device, lets users check and correct extracted fields, and prepares values for reuse in forms.",
     tags: ["React Native", "Expo", "Google ML Kit"],
-    featured: true,
     repoUrl: "https://github.com/QuantumSenpai/Bodhini",
   },
   {
@@ -325,7 +320,6 @@ export const projects: Project[] = [
     discipline: "Terminal tooling",
     description: "A themed companion for OpenCode and Codex that shows provider allowance separately from recorded local usage, with configurable ambient motion.",
     tags: ["TypeScript", "Bun", "OpenTUI"],
-    featured: true,
     image: "/work/ocquota.webp",
     imageAlt: "OCQuota’s terminal theme preview with a Sakura palette and fixture usage values",
     repoUrl: "https://github.com/QuantumSenpai/ocquota",
@@ -343,7 +337,6 @@ export const projects: Project[] = [
     discipline: "Browser extension",
     description: "A Manifest V3 browser overlay for inspecting pages and extracting content. Local tools work without an account, with optional bring-your-own-key AI.",
     tags: ["TypeScript", "Manifest V3", "Fastify"],
-    featured: true,
     image: "/work/pagesift.webp",
     imageAlt: "PageSift’s actual browser overlay in dark mode with its inspection tools",
     repoUrl: "https://github.com/QuantumSenpai/pagesift",
@@ -353,12 +346,11 @@ export const projects: Project[] = [
     slug: "origintrace",
     title: "OriginTrace",
     year: "2026",
-    role: "Team Orbit · MLH Hack Days",
+    role: "Team NexByte · MLH Hack Days",
     status: "Shortlisting prototype",
     discipline: "Image comparison",
     description: "An image comparison prototype that generates edited variants and can explain visible differences between two uploads in plain language.",
     tags: ["Python", "Cloudinary", "Gemini"],
-    featured: true,
     repoUrl: "https://github.com/QuantumSenpai/origintrace",
   },
   {
@@ -370,8 +362,6 @@ export const projects: Project[] = [
     description:
       "Clinical Decision Support System that classifies Alzheimer's stages from MRI scans and auto-generates structured diagnostic reports.",
     tags: ["PyTorch", "FastAPI", "PostgreSQL"],
-    featured: true,
-    caseStudyHref: "#experience",
     category: "ml",
   },
   // TODO add screenshot
@@ -388,7 +378,6 @@ export const projects: Project[] = [
     description:
       "A controlled fraud decision gateway that combines rules and model scoring into ALLOW, REVIEW, or BLOCK decisions. Eligible flows can continue to Razorpay Checkout in test mode.",
     tags: ["Python", "XGBoost", "FastAPI"],
-    featured: true,
     repoUrl: "https://github.com/QuantumSenpai/fraudlens",
   },
   // TODO add screenshot
@@ -401,7 +390,6 @@ export const projects: Project[] = [
     description:
       "Cinematic scroll-driven 3D landing page for DESILFHURIZERS, a passive colorimetric H2S exposure dosimeter wristband built for SIH 2026.",
     tags: ["React Three Fiber", "GSAP", "TypeScript"],
-    featured: true,
     repoUrl: "https://github.com/QuantumSenpai/desulpherisers-site",
     liveUrl: "https://desulpherisers-site.vercel.app",
   },
@@ -415,7 +403,6 @@ export const projects: Project[] = [
     description:
       "Local-first tool that cleans up AI-sounding text: strips invisible characters, flags cliché phrases and rewrites only the weak lines. Supports txt, docx and pdf and runs fully on your own machine.",
     tags: ["TypeScript"],
-    featured: true,
     repoUrl: "https://github.com/QuantumSenpai/ghostwash",
   },
   // TODO add screenshot
@@ -428,7 +415,6 @@ export const projects: Project[] = [
     description:
       "Unofficial browser extension for claude.ai that shows session and weekly limits. Context size and prompt-cache timers can be enabled in settings.",
     tags: ["JavaScript", "Browser extension"],
-    featured: true,
     repoUrl: "https://github.com/QuantumSenpai/usage-meter-for-claude",
   },
   // TODO add screenshot
@@ -441,7 +427,6 @@ export const projects: Project[] = [
     description:
       "Platform connecting supermarkets, pharmacies and shops with buyers, NGOs and orphanages to sell near-expiry food, medicines and essentials at low prices.",
     tags: ["PHP", "MySQL", "Cloudinary"],
-    featured: true,
     repoUrl: "https://github.com/QuantumSenpai/ERN---Expiry-Rescue-Network",
   },
   {
@@ -454,7 +439,6 @@ export const projects: Project[] = [
     status: "Implemented application",
     description: "Local-first document orchestration with provider selection, approved outlines, document review, and coordinated exports.",
     tags: ["TypeScript", "IndexedDB"],
-    featured: false,
     repoUrl: "https://github.com/QuantumSenpai/outline-studio",
   },
   {
@@ -465,34 +449,8 @@ export const projects: Project[] = [
     status: "Early access",
     description: "An offline Android assistant that helps examine suspicious messages, links, and payment requests and explains the evidence behind its warnings.",
     tags: ["Kotlin", "Jetpack Compose"],
-    featured: false,
     repoUrl: "https://github.com/QuantumSenpai/nivoryn",
     distribution: [{ label: "Android download", url: "https://nivoryn.vercel.app/#download" }],
-  },
-  {
-    slug: "sakura-timer",
-    title: "Sakura Timer",
-    year: "2024",
-    role: "Frontend Developer & Designer",
-    description:
-      "Anime lofi pomodoro study timer with falling sakura petals, ambient mood and focus tracking.",
-    tags: ["HTML", "CSS", "JS"],
-    featured: false,
-    repoUrl: "https://github.com/QuantumSenpai/sakura-timer",
-    category: "web",
-  },
-  {
-    slug: "sort-anime",
-    title: "SortAnime",
-    year: "2024",
-    role: "Creator & Developer",
-    description:
-      "Type numbers, watch them sort in real time — 10 algorithms, dual visualization mode.",
-    tags: ["JavaScript", "DSA", "UI"],
-    featured: false,
-    liveUrl: "https://quantumsenpai.github.io/Sort-Visualizer",
-    repoUrl: "https://github.com/QuantumSenpai/Sort-Visualizer",
-    category: "dsa",
   },
   {
     slug: "sentiment-analysis",
@@ -502,60 +460,8 @@ export const projects: Project[] = [
     description:
       "NLP-powered customer review insight extraction using Python, NLTK, TextBlob and Flask.",
     tags: ["Python", "NLP", "Flask"],
-    featured: false,
     repoUrl: "https://github.com/QuantumSenpai/Sentiment-Analysis-Mini-Project",
     category: "ml",
-  },
-  {
-    slug: "cyber-type",
-    title: "CyberType",
-    year: "2024",
-    role: "Frontend Developer",
-    description:
-      "Neon cyberpunk typing speed test — live WPM, rank system from Recruit to Cyber God.",
-    tags: ["HTML", "CSS", "JS"],
-    featured: false,
-    liveUrl: "https://quantumsenpai.github.io/Cyber-Type",
-    repoUrl: "https://github.com/QuantumSenpai/Cyber-Type",
-    category: "web",
-  },
-  {
-    slug: "midsem-rush",
-    title: "MidSem Rush",
-    year: "2024",
-    role: "Game Developer",
-    description:
-      "Dodge deadlines, slow your HOD and strike with an anime thunder sword. A student runner game.",
-    tags: ["HTML", "JS", "Game"],
-    featured: false,
-    liveUrl: "https://quantumsenpai.github.io/Midsem-Rush",
-    repoUrl: "https://github.com/QuantumSenpai/Midsem-Rush",
-    category: "game",
-  },
-  {
-    slug: "wraith",
-    title: "Wraith",
-    year: "2024",
-    role: "Creative Developer",
-    description:
-      "A dark, cinematic web project built with precision and a haunting aesthetic.",
-    tags: ["HTML", "CSS", "JS"],
-    featured: false,
-    repoUrl: "https://github.com/QuantumSenpai/wraith",
-    category: "web",
-  },
-  {
-    slug: "dev-card",
-    title: "Dev Card",
-    year: "2024",
-    role: "Frontend Developer",
-    description:
-      "Anime lofi developer card — spinning gradient ring, live clock and 3D tilt.",
-    tags: ["HTML", "CSS", "JS"],
-    featured: false,
-    liveUrl: "https://quantumsenpai.github.io/dev-card",
-    repoUrl: "https://github.com/QuantumSenpai/dev-card",
-    category: "web",
   },
 ];
 
@@ -612,18 +518,6 @@ export const reposSection: ReposSectionConfig = {
     },
 
     {
-      name: "Cyber-Type",
-      language: "HTML",
-      url: "https://github.com/QuantumSenpai/Cyber-Type",
-    },
-
-    {
-      name: "Midsem-Rush",
-      language: "HTML",
-      url: "https://github.com/QuantumSenpai/Midsem-Rush",
-    },
-
-    {
       name: "Competitive-Programming-Lab",
       language: "C",
       url: "https://github.com/QuantumSenpai/Competitive-Programming-Lab",
@@ -655,7 +549,9 @@ export interface ExperienceEntry {
   role: string;
   org: string;
   location?: string;
-  dates: string;
+  dates?: string;
+  logo?: string;
+  work?: { label: string; url: string };
   summary?: string;
   bullets: string[];
   stats?: { label: string }[];
@@ -667,6 +563,7 @@ export interface ExperienceEntry {
 export const experiences: ExperienceEntry[] = [
   {
     id: "nit-durgapur",
+    logo: "/journey/nit-durgapur-emblem.webp",
     role: "Research Intern — ML & Medical Imaging",
     org: "National Institute of Technology",
     location: "Durgapur, WB",
@@ -695,10 +592,12 @@ export const experiences: ExperienceEntry[] = [
     id: "investor-insights",
     role: "Senior Video Editor & YouTube Manager",
     org: "Investor Insights",
+    logo: "/journey/investor-insights.webp",
+    work: { label: "View channel", url: "https://www.youtube.com/@InvestorInsights.24/" },
     location: "Remote",
     dates: "2023 – 2025",
     summary:
-      "Led end-to-end video post-production and channel growth strategy for high-impact financial and tech content.",
+      "Edited the majority of videos published on the channel and managed its YouTube content.",
     bullets: [
       "Produced and edited 50+ high-retention long-form finance & equity analysis videos featuring custom motion graphics in After Effects and Premiere Pro.",
       "Designed dynamic soundscapes, kinetic typography, and data visualization overlays that drove a 35% increase in average viewer watch time.",
@@ -732,6 +631,24 @@ export const experiences: ExperienceEntry[] = [
       "Anime Edits",
       "Color Grading",
     ],
+  },
+  {
+    id: "ramkrishna",
+    role: "Freelance Video Editor",
+    org: "Ramkrishna",
+    logo: "/journey/ramkrishna.webp",
+    work: { label: "View channel", url: "https://www.youtube.com/@Ramkrishna.22/" },
+    bullets: ["Worked directly with Ramkrishna on video editing for his YouTube channel."],
+    tags: ["Video Editing"],
+  },
+  {
+    id: "friends-of-figma",
+    role: "PR Team Member · Video Editor",
+    org: "Friends of Figma Kolkata",
+    logo: "/journey/fof-kolkata.webp",
+    work: { label: "Watch reel", url: "https://www.instagram.com/reel/DhcrKxzPrgx/" },
+    bullets: ["Worked with the PR team and edited promotional video content for the Friends of Figma Kolkata community."],
+    tags: ["Video Editing", "Public Relations"],
   },
 ];
 
@@ -769,7 +686,7 @@ export const aboutSection: AboutSectionConfig = {
     "I believe in clean design, performant code, and visual impact. Every interface should feel responsive, alive, and intuitive to navigate.",
   ],
   education: {
-    line: "B.Tech CSE, Adamas University, Barasat · 2026–2028",
+    line: "B.Tech in Computer Science and Engineering (Core) · Adamas University, Barasat · 2024 – 2028",
   },
   portrait: {
     src: "/profile.jpg",

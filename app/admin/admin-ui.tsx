@@ -33,9 +33,8 @@ export function LoginForm() {
       else setMessage("Email or password is incorrect.");
     } catch {
       setMessage("Sign-in is unavailable. Try again.");
-    } finally {
-      setPending(false);
     }
+    setPending(false);
   }
   return <form className="admin-form" method="post" onSubmit={login}>
     <label>Email<input name="email" type="email" autoComplete="username" required /></label>
@@ -43,7 +42,7 @@ export function LoginForm() {
       <label htmlFor="cms-password">Password</label>
       <div className="admin-password-field">
         <input id="cms-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required />
-        <button type="button" aria-label="Show password" aria-pressed={showPassword} aria-controls="cms-password"
+        <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} aria-controls="cms-password"
           onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button>
       </div>
     </div>

@@ -6,7 +6,7 @@ import { redirect, notFound } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { cmsDatabase } from "@/lib/cms/db";
 import { hasOwnerSession } from "@/lib/cms/auth";
-import { blankDocument, editPath, isKind, isSlug, trafficBucketPattern, type CmsEntry } from "@/lib/cms/entries";
+import { blankDocument, editPath, experiencePattern, isKind, isSlug, trafficBucketPattern, type CmsEntry } from "@/lib/cms/entries";
 import { hasS3Storage, maxImageBytes, normalizeUpload, putImage, removeImage } from "@/lib/cms/storage";
 import { hasCloudinaryStorage, putCloudinaryImage, removeCloudinaryImage } from "@/lib/cms/cloudinary";
 import { cloudinaryImageDimensions, driveFile, importImage } from "@/lib/cms/media-links";
@@ -27,15 +27,9 @@ function status(kind: EntryKind, slug: string, notice: string): never {
   redirect(`${editPath(kind, slug)}?notice=${notice}`);
 }
 
-function refresh(kind: EntryKind, slug: string) {
+function refresh() {
   revalidateTag(portfolioCacheTag);
   revalidatePath("/");
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/llms.txt");
-  if (kind === "project") {
-    revalidatePath(`/work/${slug}`);
-    revalidatePath(`/work/${slug}/opengraph-image`);
-  }
 }
 
 function link(value: string) {
@@ -55,6 +49,43 @@ function requestedRank(form: FormData) {
   return rank && /^\d{1,4}$/.test(rank) ? Number(rank) : rank ? NaN : null;
 }
 
+export async function saveExperience(id: string, revision: number, form: FormData) {
+  const db = await authorize();
+  if (!validId(id) || !Number.isSafeInteger(revision) || revision < 0) notFound();
+  const slug = `studio-experience-${id}`;
+  const title = value(form, "org");
+  const role = value(form, "role");
+  const dates = value(form, "dates");
+  const description = value(form, "description");
+  const liveUrl = link(value(form, "url"));
+  const intent = value(form, "intent");
+  if (intent !== "publish" && !(revision && intent === "unpublish")) return "Choose a valid action.";
+  const publish = intent === "publish";
+  if (!title || title.length > 120 || !role || role.length > 120 || dates.length > 70 || !description || description.length > 1000)
+    return "Enter the organization, role and a short description.";
+  if (liveUrl === null) return "Use an HTTPS link or leave the link blank.";
+  const doc = JSON.stringify({ ...blankDocument(title), description, liveUrl, experience: { role, dates } });
+  try {
+    const result = revision === 0
+      ? await db.query(
+          `INSERT INTO portfolio_entry(kind,slug,position,published_position,draft,published)
+           SELECT 'project',$1,rank,rank,$2::jsonb,$2::jsonb FROM (
+             SELECT LEAST(COALESCE(MAX(position),0)+1,9999) AS rank FROM portfolio_entry WHERE kind='project' AND slug ~ $3
+           ) placement ON CONFLICT (kind,slug) DO NOTHING`, [slug, doc, experiencePattern])
+      : await db.query(
+          `UPDATE portfolio_entry SET draft=$2::jsonb, published=CASE WHEN $3 THEN $2::jsonb END,
+             published_position=CASE WHEN $3 THEN position END, revision=revision+1
+           WHERE kind='project' AND slug=$1 AND revision=$4`, [slug, doc, publish, revision]);
+    if (!result.rowCount) return "This entry has changed. Reload to see the latest version.";
+  } catch {
+    return "Couldn’t save. Check your connection and try again.";
+  }
+  refresh();
+  revalidatePath("/resume");
+  revalidatePath("/admin/experience");
+  return null;
+}
+
 export async function publishProject(id: string, form: FormData) {
   const db = await authorize();
   const title = value(form, "title");
@@ -68,17 +99,16 @@ export async function publishProject(id: string, form: FormData) {
   // The UUID stays fixed for this form, including a retry after a lost response.
   const slug = `project-${id}`;
   const publish = value(form, "intent") !== "draft";
-  const entry = { ...blankDocument(title, "project"), description, liveUrl, sourceUrl: repo ? `https://github.com/${repo}` : "",
-    selected: form.has("selected"), caseStudy: form.has("caseStudy") };
+  const entry = { ...blankDocument(title), description, liveUrl, sourceUrl: repo ? `https://github.com/${repo}` : "" };
   const result = await db.query(
     `WITH placement AS (
-       SELECT COALESCE($3::int,LEAST(MAX(position)+1,9999),0) AS position FROM portfolio_entry WHERE kind='project'
+       SELECT COALESCE($3::int,LEAST(MAX(position)+1,9999),0) AS position FROM portfolio_entry WHERE kind='project' AND slug !~ $5
      ) INSERT INTO portfolio_entry(kind,slug,position,published_position,draft,published)
        SELECT 'project',$1,position,CASE WHEN $4 THEN position END,$2::jsonb,CASE WHEN $4 THEN $2::jsonb END FROM placement
-       ON CONFLICT (kind,slug) DO NOTHING`, [slug, JSON.stringify(entry), rank, publish],
+       ON CONFLICT (kind,slug) DO NOTHING`, [slug, JSON.stringify(entry), rank, publish, experiencePattern],
   ).catch(() => null);
   if (!result) return "Couldn't publish this project. Please try again.";
-  refresh("project", slug);
+  refresh();
   revalidatePath("/admin/projects");
   return null;
 }
@@ -97,7 +127,7 @@ export async function saveRank(kind: EntryKind, slug: string, revision: number, 
   ).catch(() => null);
   if (!result) redirect(notice("retry"));
   if (!result.rowCount) redirect(notice("conflict"));
-  refresh(kind, slug);
+  refresh();
   revalidatePath(list);
   redirect(notice("rank-saved"));
 }
@@ -121,7 +151,7 @@ export async function publishGalleryPhoto(id: string, form: FormData) {
 
   const slug = `photo-${id}`;
   const saved = () => {
-    refresh("gallery", slug);
+    refresh();
     revalidatePath("/admin/gallery");
     return null;
   };
@@ -145,7 +175,7 @@ export async function publishGalleryPhoto(id: string, form: FormData) {
     }
 
     const entry = {
-      ...blankDocument(title, "gallery"), description, category, credentialUrl,
+      ...blankDocument(title), description, category, credentialUrl,
       images: asset ? [asset] : [], cover: asset?.src ?? "",
     };
     await db.query(
@@ -198,7 +228,7 @@ export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {
     ).catch(() => null);
     if (!result) status(kind, slug, "retry");
     if (!result.rowCount) status(kind, slug, "conflict");
-    refresh(kind, slug);
+    refresh();
     status(kind, slug, "unpublished");
   }
   const entry = (await db.query<CmsEntry>(
@@ -226,8 +256,6 @@ export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {
 
   const draft = {
     title, description, images, cover, sourceUrl, liveUrl,
-    selected: kind === "project" && form.has("selected"),
-    caseStudy: kind === "project" && form.has("caseStudy"),
     ...(kind === "gallery" && {
       category: isGalleryCategory(requestedCategory) ? requestedCategory : galleryCategory(slug, entry.draft),
       credentialUrl,
@@ -242,7 +270,7 @@ export async function saveEntry(kind: EntryKind, slug: string, form: FormData) {
   ).catch(() => null);
   if (!result) status(kind, slug, "retry");
   if (!result.rowCount) status(kind, slug, "conflict");
-  if (action === "publish") refresh(kind, slug);
+  if (action === "publish") refresh();
   status(kind, slug, action === "publish" ? "published" : "saved");
 }
 
@@ -340,20 +368,29 @@ export type BulkUploadResult = { id: string; slug?: string; error?: string };
 
 export async function uploadBulkPhotos(items: BulkUploadItem[]): Promise<BulkUploadResult[]> {
   const db = await authorize();
+  if (!Array.isArray(items) || items.length > 20) throw new Error("Choose up to 20 photos.");
   const results: BulkUploadResult[] = [];
 
   for (const item of items) {
     const hasFile = item.file instanceof File && item.file.size > 0;
-    if (!hasFile) {
-      results.push({ id: item.id, error: "No file provided" });
+    if (!hasFile || !validId(item.id) || !isGalleryCategory(item.category) ||
+        !Number.isInteger(item.rank) || item.rank < 0 || item.rank > 9999 || !item.title.trim() ||
+        item.title.length > 100 || item.description.length > 3000 || item.alt.length > 180 || item.caption.length > 320) {
+      results.push({ id: item.id, error: "Check the photo, title, category and rank." });
       continue;
     }
 
     try {
+      const slug = `photo-${item.id}`;
+      const existing = await db.query("SELECT 1 FROM portfolio_entry WHERE kind='gallery' AND slug=$1", [slug]);
+      if (existing.rowCount) {
+        results.push({ id: item.id, slug });
+        continue;
+      }
       const bytes = await item.file!.arrayBuffer();
       const normalized = await normalizeUpload(bytes);
       const provider = hasS3Storage() ? "s3" : "database";
-      const key = `portfolio/${item.id}.webp`;
+      const key = `portfolio/${randomUUID()}.webp`;
       const asset = {
         src: `/api/media/${item.id}`, objectId: item.id, width: normalized.width, height: normalized.height,
         alt: item.alt || item.title, caption: item.caption,
@@ -361,41 +398,35 @@ export async function uploadBulkPhotos(items: BulkUploadItem[]): Promise<BulkUpl
 
       if (provider === "s3") await putImage(key, normalized.bytes);
 
-      const result = await db.query<{ id: string }>(
+      const result = await db.query(
         `WITH placement AS (
-           SELECT COALESCE($6::int,LEAST(MAX(position)+1,9999),0) AS position
-           FROM portfolio_entry WHERE kind='gallery' AND slug !~ $7
+           SELECT COALESCE($7::int,LEAST(MAX(position)+1,9999),0) AS position
+           FROM portfolio_entry WHERE kind='gallery' AND slug !~ $8
          ), added AS (
            INSERT INTO portfolio_entry(kind,slug,position,published_position,draft,published)
            SELECT 'gallery',$1,position,position,$2::jsonb,$2::jsonb FROM placement
            ON CONFLICT (kind,slug) DO NOTHING RETURNING kind,slug
          ) INSERT INTO portfolio_media(id,kind,slug,object_key,provider,image_bytes)
-           SELECT $3,kind,slug,$4,$5,$6 FROM added WHERE $6::bytea IS NOT NULL`,
-        [`photo-${item.id}`, JSON.stringify({
-          ...blankDocument(item.title, "gallery"),
+           SELECT $3::uuid,kind,slug,$4,$5,$6::bytea FROM added`,
+        [slug, JSON.stringify({
+          ...blankDocument(item.title),
           description: item.description,
           category: item.category,
           images: [asset],
           cover: asset.src,
           credentialUrl: "",
-        }), item.id, key, provider, normalized.bytes, item.rank, trafficBucketPattern],
+        }), item.id, key, provider, provider === "database" ? normalized.bytes : null, item.rank, trafficBucketPattern],
       );
 
-      if (result.rowCount) {
-        results.push({ id: item.id, slug: `photo-${item.id}` });
-      } else {
-        results.push({ id: item.id, error: "Database insert failed" });
-      }
+      if (!result.rowCount && provider === "s3") await removeImage(key);
+      results.push({ id: item.id, slug });
     } catch (err) {
       console.error("[cms] Bulk upload error for", item.id, err);
       results.push({ id: item.id, error: "Upload failed" });
     }
   }
 
-  revalidateTag(portfolioCacheTag);
-  revalidatePath("/");
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/llms.txt");
+  refresh();
   revalidatePath("/admin/gallery");
 
   return results;
